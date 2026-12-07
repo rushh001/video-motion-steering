@@ -1,0 +1,21 @@
+# H1 in detail: which denoising steps set speed? Blocks 15-19 (best in screening), two steps at a time.
+# Prompts 0-7 (the screening prompts: this refines the map, it does not confirm it), seeds 0 and 1.
+# 16 prompt-seeds x (1 + 10 windows x 3 alphas) = 496 videos, about 8.8 h on T4 x2.
+base: default.yaml
+name: stepmap
+
+sweep:
+  n_prompts: 8
+  seeds: [0, 1]
+  alphas: [-0.5, 1.0, 2.0]
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 0.1]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.2]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.2, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.3, 0.4]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.4, 0.5]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.5, 0.6]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.6, 0.7]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.7, 0.8]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.8, 0.9]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.9, 1.0]}

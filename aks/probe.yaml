@@ -1,0 +1,28 @@
+# Network probe on the A100 node pool: no GPU, stops itself after 10 min.
+#   kubectl create namespace vms-research
+#   kubectl apply -f aks/probe.yaml
+#   kubectl logs -n vms-research vms-probe -f
+#   kubectl delete pod -n vms-research vms-probe
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vms-probe
+  namespace: vms-research
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 600
+  nodeSelector: {agentpool: gpunodepool1}
+  tolerations: [{key: llm-workload, operator: Equal, value: "true", effect: NoSchedule}]
+  containers:
+  - name: probe
+    image: curlimages/curl:8.10.1
+    resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: "1", memory: 256Mi}}
+    command: ["sh", "-c"]
+    args:
+    - |
+      for u in https://huggingface.co/api/models/Wan-AI/Wan2.1-T2V-14B-Diffusers https://pypi.org/simple/diffusers/ https://download.pytorch.org/whl/cu124; do
+        echo "$u -> $(curl -s -o /dev/null -w '%{http_code} in %{time_total}s' $u)"; done
+      echo "HF download speed (500 MB of the 1.3B transformer):"
+      curl -sL -r 0-499999999 -o /dev/null -w '%{size_download} bytes in %{time_total}s = %{speed_download} B/s\n' \
+        https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B-Diffusers/resolve/main/transformer/diffusion_pytorch_model.safetensors
+      df -h / | tail -1

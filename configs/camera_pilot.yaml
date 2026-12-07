@@ -1,0 +1,20 @@
+# E6 camera pilot (3 Nov 2026). The camera screening found that Wan2.1-1.3B barely follows "the camera pans left /
+# right" at 17 frames (the prompt edit moved cam_dx the intended way in 3-4 of 8 videos), so the steering test had
+# nothing to steer. Before recording a new camera direction, this checks which camera instruction the model does
+# follow: 6 scenes x 4 phrasings (prompts/pilot_camera.json, scene by scene so a cut-short run still has every
+# phrasing), unsteered, "pos" vs "neg" prompt only.
+# Measures: pan and track -> cam_dx (pos = content moves right); zoom and dolly -> cam_zoom (pos = flow outward).
+# 24 x (1 + 2) = 72 videos. Encode the new prompts first: run encode-pilot (CPU).
+base: default.yaml
+name: camera_pilot
+attribute: camera_pilot
+
+attributes:
+  camera_pilot:
+    pairs: prompts/pairs_camera.json   # not used: no vectors in the pilot
+    eval: prompts/pilot_camera.json
+
+sweep:
+  n_prompts: 24
+  methods: []
+  baselines: [prompt_pos, prompt_neg]

@@ -1,0 +1,14 @@
+# Smoke test of the paths confirmation adds (norm-preserving and capped steering, text baseline) before a long run.
+# All steps at alpha +1, where plain addition glitched in screening. 2 prompts x 5 videos = 10 videos, ~15 min.
+base: default.yaml
+name: smoke_confirm
+
+sweep:
+  n_prompts: 2
+  prompt_offset: 8
+  methods: [add, norm, cap]
+  alphas: [1.0]
+  configs:
+    - {layers: [10, 11, 12, 13, 14], window: [0.0, 1.0]}
+  baselines: [text_emb]
+  text_alphas: [1.0]

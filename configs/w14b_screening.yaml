@@ -1,0 +1,8 @@
+# E1 + E2 on the 14B: speed vectors from the 60 contrast pairs, then the same screening grid as the 1.3B
+# (configs/screening.yaml) over its 40 blocks: 8 block groups x 5 step windows x 3 alphas, 8 prompts, seed 0, plus the
+# "very fast" / "very slowly" prompt edits. 8 x (1 + 120 + 2) = 984 videos. Then calibrate, for capping later.
+base: w14b.yaml
+name: w14b_screening
+
+sweep:
+  baselines: [prompt_pos, prompt_neg]

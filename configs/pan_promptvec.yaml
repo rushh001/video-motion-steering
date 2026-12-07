@@ -1,0 +1,11 @@
+# Control for configs/pan.yaml: the same screening and test prompts, steered with the prompt-contrast camera vector
+# (vectors_camera.pt: "the camera pans left" minus "pans right"). If outcome-labelled vectors work and this does not,
+# the difference is the labelling, not the test.
+base: pan.yaml
+name: pan_promptvec
+attribute: camera
+
+attributes:
+  camera:
+    eval: prompts/eval_pan.json
+    analysis: {target: cam_dx, plus: [0.25, 0.5, 1.0, 2.0], minus: [0.25, 0.5, 1.0, 2.0], relative_minus: false}

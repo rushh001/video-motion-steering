@@ -1,0 +1,7 @@
+# Outcome-labelled zoom direction (steer.outcome), as configs/pan.yaml: 30 scenes x 8 seeds of "<scene>, the camera
+# zooms quickly", labelled by cam_zoom (>= +0.05: zooms in; <= -0.05: zooms out). In the camera pilot, zoom prompts
+# mostly gave little zoom but two strong zoom-outs (-1.0, -0.8), so the labels may come out lopsided: the vectors step
+# prints how many runs each side has. Screening: 8 x (1 + 3 x 3 x 4 + 2) = 312 videos.
+base: pan.yaml
+name: zoom
+attribute: zoom

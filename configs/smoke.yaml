@@ -1,0 +1,13 @@
+# Smoke test before a long sweep: does the knob change speed at all, and does the whole path (steering, scoring,
+# videos, figures) run on the GPU? 2 prompts x (1 unsteered + 2 places x 2 alphas) = 10 videos, about 20 min on T4 x2.
+# Ran 29 Oct 2026 without the alpha split: every steered video became noise texture. Kept as the record of that run.
+base: default.yaml
+name: smoke
+
+sweep:
+  alpha_split: false
+  n_prompts: 2
+  alphas: [-2.0, 2.0]
+  configs:
+    - {layers: [5, 6, 7, 8, 9], window: [0.0, 1.0]}
+    - {layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], window: [0.0, 1.0]}

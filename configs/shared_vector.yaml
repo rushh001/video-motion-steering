@@ -1,0 +1,10 @@
+# E4 (H4): does one vector per block (averaged over steps) work as well as step-specific vectors?
+# Same name as confirm, so it writes into confirm's folder and reuses confirm's per-step "add" videos for the
+# comparison. 22 prompts x 2 seeds x (1 regenerated reference + 2 places x 7 alphas) = 660 videos, about 12 h.
+base: confirm.yaml
+name: confirm
+
+sweep:
+  methods: [add]
+  vector_modes: [shared]
+  baselines: []

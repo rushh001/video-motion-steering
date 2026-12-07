@@ -1,0 +1,14 @@
+# configs/pan_confirm.yaml with the prompt-contrast camera vector (vectors_camera.pt: "the camera pans left" minus
+# "pans right"). On steps 10-30% of blocks 5-9, 15-19 and 25-29 its norm is about 1/6 of the outcome vector's
+# (0.21-0.41 vs 1.30-2.57), so the strengths are 6x pan_confirm's: the same push size, a different direction. 840 videos.
+base: pan_confirm.yaml
+name: pan_promptvec_confirm
+attribute: camera
+
+attributes:
+  camera:
+    eval: prompts/eval_pan.json
+    analysis: {target: cam_dx, plus: [0.25, 0.5, 1.0, 2.0], minus: [0.25, 0.5, 1.0, 2.0], relative_minus: false}
+
+sweep:
+  alphas: [-9.0, -6.0, -3.0, 3.0, 6.0, 9.0]

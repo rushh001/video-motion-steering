@@ -1,0 +1,6 @@
+# K3: 49 frames (3 s), a fallback if 81 frames is too slow on a T4. Used for the benchmark only so far.
+base: long81_speed.yaml
+name: long49_speed
+
+generation:
+  num_frames: 49

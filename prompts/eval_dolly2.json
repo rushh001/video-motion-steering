@@ -1,0 +1,122 @@
+[
+  {
+    "id": "eval_dolly2_00",
+    "neutral": "an old stone church, realistic video, natural lighting",
+    "pos": "an old stone church, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "an old stone church, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_01",
+    "neutral": "a tropical lagoon, realistic video, natural lighting",
+    "pos": "a tropical lagoon, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a tropical lagoon, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_02",
+    "neutral": "a busy airport terminal, realistic video, natural lighting",
+    "pos": "a busy airport terminal, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a busy airport terminal, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_03",
+    "neutral": "a cherry blossom park, realistic video, natural lighting",
+    "pos": "a cherry blossom park, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a cherry blossom park, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_04",
+    "neutral": "a misty mountain pass, realistic video, natural lighting",
+    "pos": "a misty mountain pass, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a misty mountain pass, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_05",
+    "neutral": "a city park with benches, realistic video, natural lighting",
+    "pos": "a city park with benches, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a city park with benches, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_06",
+    "neutral": "a wheat field under clouds, realistic video, natural lighting",
+    "pos": "a wheat field under clouds, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a wheat field under clouds, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_07",
+    "neutral": "a coral reef, realistic video, natural lighting",
+    "pos": "a coral reef, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a coral reef, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_08",
+    "neutral": "a cafe with outdoor tables, realistic video, natural lighting",
+    "pos": "a cafe with outdoor tables, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a cafe with outdoor tables, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_09",
+    "neutral": "a forest clearing with a cabin, realistic video, natural lighting",
+    "pos": "a forest clearing with a cabin, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a forest clearing with a cabin, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_10",
+    "neutral": "a pier at sunset, realistic video, natural lighting",
+    "pos": "a pier at sunset, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a pier at sunset, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_11",
+    "neutral": "a greenhouse with plants, realistic video, natural lighting",
+    "pos": "a greenhouse with plants, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a greenhouse with plants, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_12",
+    "neutral": "a parking lot at night, realistic video, natural lighting",
+    "pos": "a parking lot at night, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a parking lot at night, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_13",
+    "neutral": "a cliff above the ocean, realistic video, natural lighting",
+    "pos": "a cliff above the ocean, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a cliff above the ocean, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_14",
+    "neutral": "a city square with pigeons, realistic video, natural lighting",
+    "pos": "a city square with pigeons, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a city square with pigeons, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_15",
+    "neutral": "a log cabin interior, realistic video, natural lighting",
+    "pos": "a log cabin interior, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a log cabin interior, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_16",
+    "neutral": "an autumn forest path, realistic video, natural lighting",
+    "pos": "an autumn forest path, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "an autumn forest path, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_17",
+    "neutral": "a glacier under blue sky, realistic video, natural lighting",
+    "pos": "a glacier under blue sky, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a glacier under blue sky, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_18",
+    "neutral": "a small fishing village, realistic video, natural lighting",
+    "pos": "a small fishing village, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a small fishing village, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_dolly2_19",
+    "neutral": "a rooftop garden, realistic video, natural lighting",
+    "pos": "a rooftop garden, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a rooftop garden, the camera stays still, realistic video, natural lighting"
+  }
+]

@@ -1,0 +1,21 @@
+# E6 confirmation, amount of motion: add vs cap at two places from the motion screening, plus the prompt edits, on
+# held-out prompts 8-19 (screening chose places on prompts 0-7). Uses the screening's vectors and ranges.
+# 12 prompts x 2 seeds x (1 + 2 places x 2 methods x 7 alphas + 2 prompts) = 744 videos, about 4 h on one A100.
+base: motion.yaml
+name: motion_confirm
+
+sweep:
+  n_prompts: 12
+  prompt_offset: 8
+  seeds: [0, 1]
+  methods: [add, cap]
+  # Screening (4 Nov 2026): +0.5 on all steps already breaks the video, +1 on a window adds +1.2 to +3.5 subject
+  # motion, and "busy" adds +0.48. The fine steps 0.25-0.75 cover the prompt's level; +1.5 and +2 reach the glitch
+  # zone where capping should matter; -0.5 is the "less" side (the unsteered videos are nearly still).
+  alphas: [-0.5, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
+  # Place A: blocks 15-19 on steps 10-30% (+2.0 subject motion at alpha 1 over all block groups). Place B: the same
+  # blocks on steps 60-100%, because unlike speed, subject motion also moved late (+3.5 at alpha 1).
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.6, 1.0]}
+  baselines: [prompt_pos, prompt_neg]

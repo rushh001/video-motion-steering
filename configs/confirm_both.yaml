@@ -1,0 +1,13 @@
+# K2 (Dec 2026): steer both classifier-free-guidance passes (prompt and negative prompt) instead of the prompt pass
+# only. Same held-out prompts 8-29, seed 0, places and plain addition as confirm.yaml, so each video pairs with the
+# prompt-pass-only video of the same prompt, seed, place and alpha in sweep/confirm. Its own folder, because the
+# result keys do not record the passes.  22 x (1 + 2 places x 5 alphas) = 242 videos.
+base: confirm.yaml
+name: confirm_both
+
+sweep:
+  seeds: [0]
+  branches: [cond, uncond]
+  methods: [add]
+  alphas: [-0.5, 0.25, 0.5, 1.0, 2.0]
+  baselines: []

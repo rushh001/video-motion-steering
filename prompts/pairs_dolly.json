@@ -1,0 +1,152 @@
+[
+  {
+    "id": "dolly_00",
+    "pos": "a mountain lake at sunrise, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a mountain lake at sunrise, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_01",
+    "pos": "a quiet village street, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a quiet village street, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_02",
+    "pos": "a library with tall bookshelves, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a library with tall bookshelves, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_03",
+    "pos": "a beach with palm trees, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a beach with palm trees, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_04",
+    "pos": "a desert with sand dunes, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a desert with sand dunes, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_05",
+    "pos": "a city skyline at night, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a city skyline at night, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_06",
+    "pos": "a field of sunflowers, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a field of sunflowers, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_07",
+    "pos": "a snowy pine forest, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a snowy pine forest, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_08",
+    "pos": "a harbor with fishing boats, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a harbor with fishing boats, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_09",
+    "pos": "a modern kitchen, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a modern kitchen, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_10",
+    "pos": "a castle on a hill, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a castle on a hill, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_11",
+    "pos": "green rice terraces, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "green rice terraces, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_12",
+    "pos": "a lighthouse on a rocky coast, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a lighthouse on a rocky coast, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_13",
+    "pos": "a cozy living room, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a cozy living room, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_14",
+    "pos": "a vineyard at sunset, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a vineyard at sunset, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_15",
+    "pos": "a train station platform, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a train station platform, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_16",
+    "pos": "an empty classroom, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "an empty classroom, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_17",
+    "pos": "a garden with a stone fountain, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a garden with a stone fountain, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_18",
+    "pos": "a canyon with red rocks, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a canyon with red rocks, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_19",
+    "pos": "a row of colorful houses, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a row of colorful houses, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_20",
+    "pos": "a waterfall in a jungle, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a waterfall in a jungle, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_21",
+    "pos": "a museum hall with statues, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a museum hall with statues, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_22",
+    "pos": "a farmhouse in a valley, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a farmhouse in a valley, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_23",
+    "pos": "a frozen lake with mountains, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a frozen lake with mountains, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_24",
+    "pos": "a street market with stalls, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a street market with stalls, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_25",
+    "pos": "a bamboo forest, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a bamboo forest, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_26",
+    "pos": "an office with desks, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "an office with desks, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_27",
+    "pos": "a bridge over a river, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a bridge over a river, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_28",
+    "pos": "a lavender field, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a lavender field, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly_29",
+    "pos": "a snowy village at dusk, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+    "neg": "a snowy village at dusk, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+  }
+]

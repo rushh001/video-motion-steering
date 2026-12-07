@@ -1,0 +1,21 @@
+# E6 camera take 2b: "the camera moves forward through the scene" vs "the camera stays still", without the style
+# words of take 2 ("drone shot", "tripod"), which that vector also picked up (it changed the picture where it did not
+# move the camera). New recordings, vectors and ranges, then a confirmation-style run: add vs cap at two places from
+# the take-2 screening, finer alphas, held-out prompts 8-19, 2 seeds.
+# 12 x 2 x (1 + 2 places x 2 methods x 7 alphas + 2) = 744 videos, plus 60 recording and 40 calibration runs.
+base: default.yaml
+name: dolly2
+attribute: dolly2
+
+sweep:
+  n_prompts: 12
+  prompt_offset: 8
+  seeds: [0, 1]
+  methods: [add, cap]
+  # Take 2 (4 Nov 2026): on all steps +0.5 already gave +0.72 forward flow and broke the scene, so small steps there;
+  # on early steps +1 gave only +0.2 to +0.5, so up to +1.5. "moves forward" (the prompt) gave about +0.10.
+  alphas: [-0.5, 0.15, 0.3, 0.5, 0.75, 1.0, 1.5]
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 1.0]}
+  baselines: [prompt_pos, prompt_neg]

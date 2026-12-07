@@ -1,0 +1,106 @@
+# Shared settings. A steering vector is only valid for the generation settings it was recorded with,
+# so recording, calibration and steering must all use the same `generation` block.
+name: default
+attribute: speed
+
+model:
+  id: Wan-AI/Wan2.1-T2V-1.3B-Diffusers
+  transformer_dtype: float16   # T4 has no native bf16
+  vae_dtype: float32           # diffusers recommends an fp32 VAE for Wan
+  flow_shift: 3.0              # Wan default for 480p
+
+generation:
+  height: 480
+  width: 832
+  num_frames: 17               # must be 4k+1; 17 frames = 5 latent frames, about 1 s at 16 fps
+  num_inference_steps: 20
+  guidance_scale: 5.0
+  fps: 16
+  vae_tiling: false            # turn on if decoding runs out of memory
+
+# Wan's usual English negative prompt with its motion words ("static", "still picture",
+# "walking backwards") removed, so the negative prompt does not push every video toward motion.
+negative_prompt: >-
+  Bright tones, overexposed, blurred details, subtitles, style, works, paintings, images, overall gray,
+  worst quality, low quality, JPEG compression residue, ugly, incomplete, extra fingers, poorly drawn hands,
+  poorly drawn faces, deformed, disfigured, misshapen limbs, fused fingers, messy background, three legs,
+  many people in the background
+
+# "pos" is the direction we steer toward: fast (speed), lots of movement (motion), pan left (camera).
+# analysis: the metric the direction should move (see steer/analyze.py) and the levels of the matched comparisons.
+attributes:
+  speed:  {pairs: prompts/pairs_speed.json,  eval: prompts/eval_speed.json}
+  motion:
+    pairs: prompts/pairs_motion.json
+    eval: prompts/eval_motion.json
+    # subject motion with the camera removed; the "less" side removes 25% / 50% of it. min_base is provisional:
+    # check it against the unsteered videos once the first motion sweep is in.
+    analysis: {target: motion_obj, plus: [0.25, 0.5, 1.0, 2.0], minus: [0.25, 0.5], min_base: 0.2}
+  camera:
+    pairs: prompts/pairs_camera.json
+    eval: prompts/eval_camera.json
+    # signed sideways camera movement (+ = pans left); "less" is panning right by a fixed amount
+    analysis: {target: cam_dx, plus: [0.5, 1.0, 2.0, 4.0], minus: [0.5, 1.0, 2.0, 4.0], relative_minus: false}
+  dolly:
+    pairs: prompts/pairs_dolly.json
+    eval: prompts/eval_dolly.json
+    # flow away from the frame centre (+ = camera moving forward). In the pilot the unsteered value was about -0.01
+    # to -0.02 and "moves forward" about +0.21, so the targets are fixed amounts; "less" is moving backward.
+    analysis: {target: cam_zoom, plus: [0.05, 0.1, 0.2, 0.4], minus: [0.05, 0.1], relative_minus: false}
+  dolly2:   # take 2 without the style words "drone shot" / "tripod"
+    pairs: prompts/pairs_dolly2.json
+    eval: prompts/eval_dolly2.json
+    analysis: {target: cam_zoom, plus: [0.05, 0.1, 0.2, 0.4], minus: [0.05, 0.1], relative_minus: false}
+  # Outcome-labelled directions (steer.outcome): "record" prompts are run with many seeds and the videos are sorted
+  # by the motion they show; no contrast pairs. In the camera pilot "pans quickly" gave cam_dx from -3.1 to +1.5.
+  pan:
+    record: prompts/record_pan.json
+    eval: prompts/eval_pan.json
+    outcome: {measure: cam_dx, margin: 0.2}   # + = content moves right = camera pans left
+    analysis: {target: cam_dx, plus: [0.25, 0.5, 1.0, 2.0], minus: [0.25, 0.5, 1.0, 2.0], relative_minus: false}
+  zoom:
+    record: prompts/record_zoom.json
+    eval: prompts/eval_zoom.json
+    outcome: {measure: cam_zoom, margin: 0.05}   # + = flow away from the centre = zooming in
+    analysis: {target: cam_zoom, plus: [0.05, 0.1, 0.2, 0.4], minus: [0.05, 0.1, 0.2, 0.4], relative_minus: false}
+
+collect:
+  seeds: [0, 1]
+  heldout_fraction: 0.2
+
+calibrate:
+  prompts_per_side: 20
+  tokens_per_site: 512         # tokens sampled per (step, block) per video
+  quantile: 0.95               # hi = 95th percentile of fast videos, lo = 5th percentile of slow videos
+  seed: 1000
+
+sweep:
+  n_prompts: 8
+  seeds: [0]
+  branches: [cond]             # steer the prompt pass only; [cond, uncond] steers both
+  vector_modes: [per_step]     # per_step or shared (one vector per block, averaged over steps)
+  methods: [add]               # add, norm, cap
+  # In units of |v|: alpha = 1 adds the full fast-minus-slow difference. From the dose test (29 Oct 2026, blocks 5-9,
+  # first 30% of steps): -1 freezes the video, +0.5 to +1 speeds it up cleanly, +2 starts to smear, and on all steps
+  # +1 already smears. So screening uses -0.5, 0.5 and 1.
+  alphas: [-0.5, 0.5, 1.0]
+  alpha_split: true            # alpha is the total over a block group: each of its k blocks gets alpha / k
+  layer_groups:
+    b00-04: [0, 1, 2, 3, 4]
+    b05-09: [5, 6, 7, 8, 9]
+    b10-14: [10, 11, 12, 13, 14]
+    b15-19: [15, 16, 17, 18, 19]
+    b20-24: [20, 21, 22, 23, 24]
+    b25-29: [25, 26, 27, 28, 29]
+  step_windows: [[0.0, 0.1], [0.1, 0.3], [0.3, 0.6], [0.6, 1.0], [0.0, 1.0]]
+  configs: []                  # optional explicit list of {layers: [...], window: [a, b]}; replaces the grid
+  baselines: []                # prompt_pos, prompt_neg, text_emb
+  text_alphas: [0.5, 1.0, 2.0]
+  save_videos: true
+
+metrics:
+  flow_model: raft_small       # raft_small or raft_large
+  flow_scale: 0.5              # run RAFT at half resolution (must keep sizes divisible by 8)
+  clip_model: openai/clip-vit-base-patch32
+  dino_model: facebook/dinov2-small
+  frames_for_image_metrics: 8

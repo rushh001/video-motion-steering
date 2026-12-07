@@ -1,0 +1,9 @@
+# Before the 14B runs: does the model load in bf16, do two processes with video decoding fit on one A100 80 GB, and
+# how long does one video take? No steering (needs no vectors): 2 prompts x (unsteered + 2 prompt edits) = 6 videos.
+base: w14b.yaml
+name: w14b_smoke
+
+sweep:
+  n_prompts: 2
+  alphas: []
+  baselines: [prompt_pos, prompt_neg]

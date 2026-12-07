@@ -1,0 +1,7 @@
+# E2: where and when does plain addition change speed? 6 block groups x 5 step windows x 3 alphas, 8 prompts.
+# Seed 0 ran 29-31 Oct 2026 (728 videos). Seed 1 adds 728 more so the map does not rest on one noise sample.
+base: default.yaml
+name: screening
+
+sweep:
+  seeds: [0, 1]

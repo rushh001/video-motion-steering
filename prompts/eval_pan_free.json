@@ -1,0 +1,122 @@
+[
+ {
+  "id": "eval_pan_free_00",
+  "neutral": "A beautiful coastal beach in spring, waves lapping on sand",
+  "pos": "A beautiful coastal beach in spring, waves lapping on sand, pan left",
+  "neg": "A beautiful coastal beach in spring, waves lapping on sand, pan right"
+ },
+ {
+  "id": "eval_pan_free_01",
+  "neutral": "The bund Shanghai",
+  "pos": "The bund Shanghai, pan left",
+  "neg": "The bund Shanghai, pan right"
+ },
+ {
+  "id": "eval_pan_free_02",
+  "neutral": "a shark is swimming in the ocean",
+  "pos": "a shark is swimming in the ocean, pan left",
+  "neg": "a shark is swimming in the ocean, pan right"
+ },
+ {
+  "id": "eval_pan_free_03",
+  "neutral": "A panda drinking coffee in a cafe in Paris",
+  "pos": "A panda drinking coffee in a cafe in Paris, pan left",
+  "neg": "A panda drinking coffee in a cafe in Paris, pan right"
+ },
+ {
+  "id": "eval_pan_free_04",
+  "neutral": "A cute happy Corgi playing in park, sunset",
+  "pos": "A cute happy Corgi playing in park, sunset, pan left",
+  "neg": "A cute happy Corgi playing in park, sunset, pan right"
+ },
+ {
+  "id": "eval_pan_free_05",
+  "neutral": "Gwen Stacy reading a book",
+  "pos": "Gwen Stacy reading a book, pan left",
+  "neg": "Gwen Stacy reading a book, pan right"
+ },
+ {
+  "id": "eval_pan_free_06",
+  "neutral": "A boat sailing leisurely along the Seine River with the Eiffel Tower in background",
+  "pos": "A boat sailing leisurely along the Seine River with the Eiffel Tower in background, pan left",
+  "neg": "A boat sailing leisurely along the Seine River with the Eiffel Tower in background, pan right"
+ },
+ {
+  "id": "eval_pan_free_07",
+  "neutral": "A couple in formal evening wear going home get caught in a heavy downpour with umbrellas",
+  "pos": "A couple in formal evening wear going home get caught in a heavy downpour with umbrellas, pan left",
+  "neg": "A couple in formal evening wear going home get caught in a heavy downpour with umbrellas, pan right"
+ },
+ {
+  "id": "eval_pan_free_08",
+  "neutral": "An astronaut flying in space",
+  "pos": "An astronaut flying in space, pan left",
+  "neg": "An astronaut flying in space, pan right"
+ },
+ {
+  "id": "eval_pan_free_09",
+  "neutral": "Snow rocky mountains peaks canyon. snow blanketed rocky mountains surround and shadow deep canyons. the canyons twist and bend through the high elevated mountain peaks",
+  "pos": "Snow rocky mountains peaks canyon. snow blanketed rocky mountains surround and shadow deep canyons. the canyons twist and bend through the high elevated mountain peaks, pan left",
+  "neg": "Snow rocky mountains peaks canyon. snow blanketed rocky mountains surround and shadow deep canyons. the canyons twist and bend through the high elevated mountain peaks, pan right"
+ },
+ {
+  "id": "eval_pan_free_10",
+  "neutral": "A fat rabbit wearing a purple robe walking through a fantasy landscape",
+  "pos": "A fat rabbit wearing a purple robe walking through a fantasy landscape, pan left",
+  "neg": "A fat rabbit wearing a purple robe walking through a fantasy landscape, pan right"
+ },
+ {
+  "id": "eval_pan_free_11",
+  "neutral": "Motion colour drop in water, ink swirling in water, colourful ink in water, abstraction fancy dream cloud of ink",
+  "pos": "Motion colour drop in water, ink swirling in water, colourful ink in water, abstraction fancy dream cloud of ink, pan left",
+  "neg": "Motion colour drop in water, ink swirling in water, colourful ink in water, abstraction fancy dream cloud of ink, pan right"
+ },
+ {
+  "id": "eval_pan_free_12",
+  "neutral": "A teddy bear is playing drum kit in NYC Times Square",
+  "pos": "A teddy bear is playing drum kit in NYC Times Square, pan left",
+  "neg": "A teddy bear is playing drum kit in NYC Times Square, pan right"
+ },
+ {
+  "id": "eval_pan_free_13",
+  "neutral": "A future where humans have achieved teleportation technology",
+  "pos": "A future where humans have achieved teleportation technology, pan left",
+  "neg": "A future where humans have achieved teleportation technology, pan right"
+ },
+ {
+  "id": "eval_pan_free_14",
+  "neutral": "A steam train moving on a mountainside",
+  "pos": "A steam train moving on a mountainside, pan left",
+  "neg": "A steam train moving on a mountainside, pan right"
+ },
+ {
+  "id": "eval_pan_free_15",
+  "neutral": "A tropical beach at sunrise, with palm trees and crystal-clear water in the foreground",
+  "pos": "A tropical beach at sunrise, with palm trees and crystal-clear water in the foreground, pan left",
+  "neg": "A tropical beach at sunrise, with palm trees and crystal-clear water in the foreground, pan right"
+ },
+ {
+  "id": "eval_pan_free_16",
+  "neutral": "Iron Man flying in the sky",
+  "pos": "Iron Man flying in the sky, pan left",
+  "neg": "Iron Man flying in the sky, pan right"
+ },
+ {
+  "id": "eval_pan_free_17",
+  "neutral": "A cute raccoon playing guitar in a boat on the ocean",
+  "pos": "A cute raccoon playing guitar in a boat on the ocean, pan left",
+  "neg": "A cute raccoon playing guitar in a boat on the ocean, pan right"
+ },
+ {
+  "id": "eval_pan_free_18",
+  "neutral": "A lightning striking atop of eiffel tower, dark clouds in the sky",
+  "pos": "A lightning striking atop of eiffel tower, dark clouds in the sky, pan left",
+  "neg": "A lightning striking atop of eiffel tower, dark clouds in the sky, pan right"
+ },
+ {
+  "id": "eval_pan_free_19",
+  "neutral": "A raccoon dressed in suit playing the trumpet, stage background",
+  "pos": "A raccoon dressed in suit playing the trumpet, stage background, pan left",
+  "neg": "A raccoon dressed in suit playing the trumpet, stage background, pan right"
+ }
+]

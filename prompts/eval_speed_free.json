@@ -1,0 +1,122 @@
+[
+ {
+  "id": "eval_speed_free_00",
+  "neutral": "a person washing the dishes",
+  "pos": "a person washing the dishes very fast",
+  "neg": "a person washing the dishes very slowly"
+ },
+ {
+  "id": "eval_speed_free_01",
+  "neutral": "a person eating a burger",
+  "pos": "a person eating a burger very fast",
+  "neg": "a person eating a burger very slowly"
+ },
+ {
+  "id": "eval_speed_free_02",
+  "neutral": "a person walking in the snowstorm",
+  "pos": "a person walking very fast in the snowstorm",
+  "neg": "a person walking very slowly in the snowstorm"
+ },
+ {
+  "id": "eval_speed_free_03",
+  "neutral": "a car turning a corner",
+  "pos": "a car turning a corner very fast",
+  "neg": "a car turning a corner very slowly"
+ },
+ {
+  "id": "eval_speed_free_04",
+  "neutral": "a motorcycle cruising along a coastal highway",
+  "pos": "a motorcycle cruising very fast along a coastal highway",
+  "neg": "a motorcycle cruising very slowly along a coastal highway"
+ },
+ {
+  "id": "eval_speed_free_05",
+  "neutral": "an airplane taking off",
+  "pos": "an airplane taking off very fast",
+  "neg": "an airplane taking off very slowly"
+ },
+ {
+  "id": "eval_speed_free_06",
+  "neutral": "a truck turning a corner",
+  "pos": "a truck turning a corner very fast",
+  "neg": "a truck turning a corner very slowly"
+ },
+ {
+  "id": "eval_speed_free_07",
+  "neutral": "a bird building a nest from twigs and leaves",
+  "pos": "a bird building a nest very fast from twigs and leaves",
+  "neg": "a bird building a nest very slowly from twigs and leaves"
+ },
+ {
+  "id": "eval_speed_free_08",
+  "neutral": "a cat playing in park",
+  "pos": "a cat playing very fast in park",
+  "neg": "a cat playing very slowly in park"
+ },
+ {
+  "id": "eval_speed_free_09",
+  "neutral": "a dog playing in park",
+  "pos": "a dog playing very fast in park",
+  "neg": "a dog playing very slowly in park"
+ },
+ {
+  "id": "eval_speed_free_10",
+  "neutral": "a dog running happily",
+  "pos": "a dog running very fast happily",
+  "neg": "a dog running very slowly happily"
+ },
+ {
+  "id": "eval_speed_free_11",
+  "neutral": "a horse bending down to drink water from a river",
+  "pos": "a horse bending down very fast to drink water from a river",
+  "neg": "a horse bending down very slowly to drink water from a river"
+ },
+ {
+  "id": "eval_speed_free_12",
+  "neutral": "a horse galloping across an open field",
+  "pos": "a horse galloping very fast across an open field",
+  "neg": "a horse galloping very slowly across an open field"
+ },
+ {
+  "id": "eval_speed_free_13",
+  "neutral": "a sheep running to join a herd of its kind",
+  "pos": "a sheep running very fast to join a herd of its kind",
+  "neg": "a sheep running very slowly to join a herd of its kind"
+ },
+ {
+  "id": "eval_speed_free_14",
+  "neutral": "a cow bending down to drink water from a river",
+  "pos": "a cow bending down very fast to drink water from a river",
+  "neg": "a cow bending down very slowly to drink water from a river"
+ },
+ {
+  "id": "eval_speed_free_15",
+  "neutral": "a cow running to join a herd of its kind",
+  "pos": "a cow running very fast to join a herd of its kind",
+  "neg": "a cow running very slowly to join a herd of its kind"
+ },
+ {
+  "id": "eval_speed_free_16",
+  "neutral": "an elephant spraying itself with water using its trunk to cool down",
+  "pos": "an elephant spraying itself with water very fast using its trunk to cool down",
+  "neg": "an elephant spraying itself with water very slowly using its trunk to cool down"
+ },
+ {
+  "id": "eval_speed_free_17",
+  "neutral": "a bear catching a salmon in its powerful jaws",
+  "pos": "a bear catching a salmon very fast in its powerful jaws",
+  "neg": "a bear catching a salmon very slowly in its powerful jaws"
+ },
+ {
+  "id": "eval_speed_free_18",
+  "neutral": "a zebra bending down to drink water from a river",
+  "pos": "a zebra bending down very fast to drink water from a river",
+  "neg": "a zebra bending down very slowly to drink water from a river"
+ },
+ {
+  "id": "eval_speed_free_19",
+  "neutral": "a giraffe running to join a herd of its kind",
+  "pos": "a giraffe running very fast to join a herd of its kind",
+  "neg": "a giraffe running very slowly to join a herd of its kind"
+ }
+]

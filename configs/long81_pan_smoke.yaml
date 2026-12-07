@@ -1,0 +1,7 @@
+# K3 smoke: 2 scenes of long81_pan.yaml at alpha -1 and +1, no prompt edits.  2 x (1 + 2) = 6 videos.
+base: long81_pan.yaml
+
+sweep:
+  n_prompts: 2
+  alphas: [-1.0, 1.0]
+  baselines: []

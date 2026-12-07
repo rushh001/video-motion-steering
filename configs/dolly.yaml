@@ -1,0 +1,10 @@
+# E6, camera take 2: camera moving forward (pos) vs a still camera (neg). It replaces pan left/right, which the model
+# does not follow at 17 frames (camera screening and pilot, 3 Nov 2026). Run collect, vectors, calibrate, then sweep.
+# The sweep screens the speed grid (6 block groups x 5 step windows x 3 alphas, 8 prompts) plus the "moves forward" /
+# "static shot" prompt edits: 8 x (1 + 90 + 2) = 744 videos.
+base: default.yaml
+name: dolly
+attribute: dolly
+
+sweep:
+  baselines: [prompt_pos, prompt_neg]

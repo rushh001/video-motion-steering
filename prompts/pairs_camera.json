@@ -1,0 +1,152 @@
+[
+  {
+    "id": "camera_00",
+    "pos": "a mountain lake at sunrise, the camera pans left, realistic video, natural lighting",
+    "neg": "a mountain lake at sunrise, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_01",
+    "pos": "a quiet village street, the camera pans left, realistic video, natural lighting",
+    "neg": "a quiet village street, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_02",
+    "pos": "a library with tall bookshelves, the camera pans left, realistic video, natural lighting",
+    "neg": "a library with tall bookshelves, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_03",
+    "pos": "a beach with palm trees, the camera pans left, realistic video, natural lighting",
+    "neg": "a beach with palm trees, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_04",
+    "pos": "a desert with sand dunes, the camera pans left, realistic video, natural lighting",
+    "neg": "a desert with sand dunes, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_05",
+    "pos": "a city skyline at night, the camera pans left, realistic video, natural lighting",
+    "neg": "a city skyline at night, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_06",
+    "pos": "a field of sunflowers, the camera pans left, realistic video, natural lighting",
+    "neg": "a field of sunflowers, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_07",
+    "pos": "a snowy pine forest, the camera pans left, realistic video, natural lighting",
+    "neg": "a snowy pine forest, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_08",
+    "pos": "a harbor with fishing boats, the camera pans left, realistic video, natural lighting",
+    "neg": "a harbor with fishing boats, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_09",
+    "pos": "a modern kitchen, the camera pans left, realistic video, natural lighting",
+    "neg": "a modern kitchen, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_10",
+    "pos": "a castle on a hill, the camera pans left, realistic video, natural lighting",
+    "neg": "a castle on a hill, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_11",
+    "pos": "green rice terraces, the camera pans left, realistic video, natural lighting",
+    "neg": "green rice terraces, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_12",
+    "pos": "a lighthouse on a rocky coast, the camera pans left, realistic video, natural lighting",
+    "neg": "a lighthouse on a rocky coast, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_13",
+    "pos": "a cozy living room, the camera pans left, realistic video, natural lighting",
+    "neg": "a cozy living room, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_14",
+    "pos": "a vineyard at sunset, the camera pans left, realistic video, natural lighting",
+    "neg": "a vineyard at sunset, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_15",
+    "pos": "a train station platform, the camera pans left, realistic video, natural lighting",
+    "neg": "a train station platform, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_16",
+    "pos": "an empty classroom, the camera pans left, realistic video, natural lighting",
+    "neg": "an empty classroom, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_17",
+    "pos": "a garden with a stone fountain, the camera pans left, realistic video, natural lighting",
+    "neg": "a garden with a stone fountain, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_18",
+    "pos": "a canyon with red rocks, the camera pans left, realistic video, natural lighting",
+    "neg": "a canyon with red rocks, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_19",
+    "pos": "a row of colorful houses, the camera pans left, realistic video, natural lighting",
+    "neg": "a row of colorful houses, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_20",
+    "pos": "a waterfall in a jungle, the camera pans left, realistic video, natural lighting",
+    "neg": "a waterfall in a jungle, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_21",
+    "pos": "a museum hall with statues, the camera pans left, realistic video, natural lighting",
+    "neg": "a museum hall with statues, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_22",
+    "pos": "a farmhouse in a valley, the camera pans left, realistic video, natural lighting",
+    "neg": "a farmhouse in a valley, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_23",
+    "pos": "a frozen lake with mountains, the camera pans left, realistic video, natural lighting",
+    "neg": "a frozen lake with mountains, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_24",
+    "pos": "a street market with stalls, the camera pans left, realistic video, natural lighting",
+    "neg": "a street market with stalls, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_25",
+    "pos": "a bamboo forest, the camera pans left, realistic video, natural lighting",
+    "neg": "a bamboo forest, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_26",
+    "pos": "an office with desks, the camera pans left, realistic video, natural lighting",
+    "neg": "an office with desks, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_27",
+    "pos": "a bridge over a river, the camera pans left, realistic video, natural lighting",
+    "neg": "a bridge over a river, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_28",
+    "pos": "a lavender field, the camera pans left, realistic video, natural lighting",
+    "neg": "a lavender field, the camera pans right, realistic video, natural lighting"
+  },
+  {
+    "id": "camera_29",
+    "pos": "a snowy village at dusk, the camera pans left, realistic video, natural lighting",
+    "neg": "a snowy village at dusk, the camera pans right, realistic video, natural lighting"
+  }
+]

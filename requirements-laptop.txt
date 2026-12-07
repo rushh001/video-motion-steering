@@ -1,0 +1,12 @@
+# Laptop (CPU only): encoding prompts once, then analysis.
+# Install CPU torch first:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+transformers>=4.49
+sentencepiece
+safetensors
+ftfy
+pyyaml
+numpy
+pandas
+matplotlib
+tabulate
+pytest

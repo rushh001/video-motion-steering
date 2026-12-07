@@ -1,0 +1,302 @@
+[
+  {
+    "id": "speed_00_0",
+    "pos": "a dog sprinting across a grassy field, realistic video, natural lighting",
+    "neg": "a dog walking slowly across a grassy field, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_00_1",
+    "pos": "a dog sprinting along a sandy beach, realistic video, natural lighting",
+    "neg": "a dog walking slowly along a sandy beach, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_01_0",
+    "pos": "a horse galloping at full speed across a meadow, realistic video, natural lighting",
+    "neg": "a horse walking slowly across a meadow, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_01_1",
+    "pos": "a horse galloping at full speed along a dirt track, realistic video, natural lighting",
+    "neg": "a horse walking slowly along a dirt track, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_02_0",
+    "pos": "a cat dashing across a wooden floor, realistic video, natural lighting",
+    "neg": "a cat creeping slowly across a wooden floor, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_02_1",
+    "pos": "a cat dashing through a garden, realistic video, natural lighting",
+    "neg": "a cat creeping slowly through a garden, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_03_0",
+    "pos": "a rabbit darting quickly across a lawn, realistic video, natural lighting",
+    "neg": "a rabbit hopping slowly across a lawn, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_03_1",
+    "pos": "a rabbit darting quickly through tall grass, realistic video, natural lighting",
+    "neg": "a rabbit hopping slowly through tall grass, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_04_0",
+    "pos": "a deer bounding fast through a forest, realistic video, natural lighting",
+    "neg": "a deer stepping slowly through a forest, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_04_1",
+    "pos": "a deer bounding fast across a clearing, realistic video, natural lighting",
+    "neg": "a deer stepping slowly across a clearing, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_05_0",
+    "pos": "a cheetah racing at top speed across the savanna, realistic video, natural lighting",
+    "neg": "a cheetah padding slowly across the savanna, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_05_1",
+    "pos": "a cheetah racing at top speed along a dry riverbed, realistic video, natural lighting",
+    "neg": "a cheetah padding slowly along a dry riverbed, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_06_0",
+    "pos": "a red sports car speeding along a coastal highway, realistic video, natural lighting",
+    "neg": "a red sports car crawling slowly along a coastal highway, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_06_1",
+    "pos": "a red sports car speeding through a city street, realistic video, natural lighting",
+    "neg": "a red sports car crawling slowly through a city street, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_07_0",
+    "pos": "a cyclist racing along a country road, realistic video, natural lighting",
+    "neg": "a cyclist pedaling slowly along a country road, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_07_1",
+    "pos": "a cyclist racing through a park, realistic video, natural lighting",
+    "neg": "a cyclist pedaling slowly through a park, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_08_0",
+    "pos": "a train rushing through the countryside, realistic video, natural lighting",
+    "neg": "a train rolling slowly through the countryside, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_08_1",
+    "pos": "a train rushing across a bridge, realistic video, natural lighting",
+    "neg": "a train rolling slowly across a bridge, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_09_0",
+    "pos": "a speedboat racing across a lake, realistic video, natural lighting",
+    "neg": "a speedboat drifting slowly across a lake, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_09_1",
+    "pos": "a speedboat racing along a river, realistic video, natural lighting",
+    "neg": "a speedboat drifting slowly along a river, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_10_0",
+    "pos": "a runner sprinting along a running track, realistic video, natural lighting",
+    "neg": "a runner strolling along a running track, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_10_1",
+    "pos": "a runner sprinting through a city park, realistic video, natural lighting",
+    "neg": "a runner strolling through a city park, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_11_0",
+    "pos": "a skateboarder zooming down a street, realistic video, natural lighting",
+    "neg": "a skateboarder rolling slowly down a street, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_11_1",
+    "pos": "a skateboarder zooming through a skate park, realistic video, natural lighting",
+    "neg": "a skateboarder rolling slowly through a skate park, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_12_0",
+    "pos": "a dancer spinning rapidly on a stage, realistic video, natural lighting",
+    "neg": "a dancer turning slowly on a stage, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_12_1",
+    "pos": "a dancer spinning rapidly in a studio, realistic video, natural lighting",
+    "neg": "a dancer turning slowly in a studio, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_13_0",
+    "pos": "a child running fast across a playground, realistic video, natural lighting",
+    "neg": "a child walking slowly across a playground, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_13_1",
+    "pos": "a child running fast along a garden path, realistic video, natural lighting",
+    "neg": "a child walking slowly along a garden path, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_14_0",
+    "pos": "a flock of birds flying fast over the sea, realistic video, natural lighting",
+    "neg": "a flock of birds gliding slowly over the sea, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_14_1",
+    "pos": "a flock of birds flying fast above a forest, realistic video, natural lighting",
+    "neg": "a flock of birds gliding slowly above a forest, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_15_0",
+    "pos": "white clouds racing across a blue sky, realistic video, natural lighting",
+    "neg": "white clouds drifting slowly across a blue sky, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_15_1",
+    "pos": "white clouds racing over a mountain range, realistic video, natural lighting",
+    "neg": "white clouds drifting slowly over a mountain range, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_16_0",
+    "pos": "a river rushing through a rocky canyon, realistic video, natural lighting",
+    "neg": "a river flowing gently through a rocky canyon, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_16_1",
+    "pos": "a river rushing past green hills, realistic video, natural lighting",
+    "neg": "a river flowing gently past green hills, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_17_0",
+    "pos": "autumn leaves whirling quickly in a park, realistic video, natural lighting",
+    "neg": "autumn leaves falling slowly in a park, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_17_1",
+    "pos": "autumn leaves whirling quickly along a street, realistic video, natural lighting",
+    "neg": "autumn leaves falling slowly along a street, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_18_0",
+    "pos": "ocean waves crashing fast onto a rocky shore, realistic video, natural lighting",
+    "neg": "ocean waves rolling gently onto a rocky shore, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_18_1",
+    "pos": "ocean waves crashing fast onto a sandy beach, realistic video, natural lighting",
+    "neg": "ocean waves rolling gently onto a sandy beach, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_19_0",
+    "pos": "a carousel spinning fast at a fair, realistic video, natural lighting",
+    "neg": "a carousel turning slowly at a fair, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_19_1",
+    "pos": "a carousel spinning fast in a town square, realistic video, natural lighting",
+    "neg": "a carousel turning slowly in a town square, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_20_0",
+    "pos": "a windmill spinning rapidly on a hill, realistic video, natural lighting",
+    "neg": "a windmill turning slowly on a hill, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_20_1",
+    "pos": "a windmill spinning rapidly beside a field, realistic video, natural lighting",
+    "neg": "a windmill turning slowly beside a field, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_21_0",
+    "pos": "a snowboarder speeding down a snowy slope, realistic video, natural lighting",
+    "neg": "a snowboarder sliding slowly down a snowy slope, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_21_1",
+    "pos": "a snowboarder speeding across fresh powder, realistic video, natural lighting",
+    "neg": "a snowboarder sliding slowly across fresh powder, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_22_0",
+    "pos": "a go-kart racing around a track, realistic video, natural lighting",
+    "neg": "a go-kart creeping slowly around a track, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_22_1",
+    "pos": "a go-kart racing along a curve, realistic video, natural lighting",
+    "neg": "a go-kart creeping slowly along a curve, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_23_0",
+    "pos": "a herd of zebras stampeding across the plains, realistic video, natural lighting",
+    "neg": "a herd of zebras walking slowly across the plains, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_23_1",
+    "pos": "a herd of zebras stampeding along a river bank, realistic video, natural lighting",
+    "neg": "a herd of zebras walking slowly along a river bank, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_24_0",
+    "pos": "a jet ski racing across the bay, realistic video, natural lighting",
+    "neg": "a jet ski drifting slowly across the bay, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_24_1",
+    "pos": "a jet ski racing near the shore, realistic video, natural lighting",
+    "neg": "a jet ski drifting slowly near the shore, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_25_0",
+    "pos": "a ceiling fan spinning fast in a living room, realistic video, natural lighting",
+    "neg": "a ceiling fan turning slowly in a living room, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_25_1",
+    "pos": "a ceiling fan spinning fast in a bedroom, realistic video, natural lighting",
+    "neg": "a ceiling fan turning slowly in a bedroom, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_26_0",
+    "pos": "a waterwheel turning quickly beside a stream, realistic video, natural lighting",
+    "neg": "a waterwheel turning slowly beside a stream, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_26_1",
+    "pos": "a waterwheel turning quickly at an old mill, realistic video, natural lighting",
+    "neg": "a waterwheel turning slowly at an old mill, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_27_0",
+    "pos": "a hummingbird darting quickly among flowers, realistic video, natural lighting",
+    "neg": "a hummingbird hovering slowly among flowers, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_27_1",
+    "pos": "a hummingbird darting quickly near a feeder, realistic video, natural lighting",
+    "neg": "a hummingbird hovering slowly near a feeder, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_28_0",
+    "pos": "a line of ants rushing across a log, realistic video, natural lighting",
+    "neg": "a line of ants crawling slowly across a log, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_28_1",
+    "pos": "a line of ants rushing along a stone path, realistic video, natural lighting",
+    "neg": "a line of ants crawling slowly along a stone path, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_29_0",
+    "pos": "a sled speeding down a snowy hill, realistic video, natural lighting",
+    "neg": "a sled sliding slowly down a snowy hill, realistic video, natural lighting"
+  },
+  {
+    "id": "speed_29_1",
+    "pos": "a sled speeding across a frozen field, realistic video, natural lighting",
+    "neg": "a sled sliding slowly across a frozen field, realistic video, natural lighting"
+  }
+]

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "eval_speed_00",
+    "neutral": "a fox running through a snowy forest, realistic video, natural lighting",
+    "pos": "a fox running very fast through a snowy forest, realistic video, natural lighting",
+    "neg": "a fox running very slowly through a snowy forest, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_01",
+    "neutral": "a wolf running across a frozen lake, realistic video, natural lighting",
+    "pos": "a wolf running very fast across a frozen lake, realistic video, natural lighting",
+    "neg": "a wolf running very slowly across a frozen lake, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_02",
+    "neutral": "a goat walking on a rocky hillside, realistic video, natural lighting",
+    "pos": "a goat walking very fast on a rocky hillside, realistic video, natural lighting",
+    "neg": "a goat walking very slowly on a rocky hillside, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_03",
+    "neutral": "an elephant walking across the savanna, realistic video, natural lighting",
+    "pos": "an elephant walking very fast across the savanna, realistic video, natural lighting",
+    "neg": "an elephant walking very slowly across the savanna, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_04",
+    "neutral": "a camel walking across sand dunes, realistic video, natural lighting",
+    "pos": "a camel walking very fast across sand dunes, realistic video, natural lighting",
+    "neg": "a camel walking very slowly across sand dunes, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_05",
+    "neutral": "a penguin walking on the ice, realistic video, natural lighting",
+    "pos": "a penguin walking very fast on the ice, realistic video, natural lighting",
+    "neg": "a penguin walking very slowly on the ice, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_06",
+    "neutral": "a squirrel running along a tree branch, realistic video, natural lighting",
+    "pos": "a squirrel running very fast along a tree branch, realistic video, natural lighting",
+    "neg": "a squirrel running very slowly along a tree branch, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_07",
+    "neutral": "a duck swimming across a pond, realistic video, natural lighting",
+    "pos": "a duck swimming very fast across a pond, realistic video, natural lighting",
+    "neg": "a duck swimming very slowly across a pond, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_08",
+    "neutral": "a swan swimming on a misty lake, realistic video, natural lighting",
+    "pos": "a swan swimming very fast on a misty lake, realistic video, natural lighting",
+    "neg": "a swan swimming very slowly on a misty lake, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_09",
+    "neutral": "a koi fish swimming in a garden pond, realistic video, natural lighting",
+    "pos": "a koi fish swimming very fast in a garden pond, realistic video, natural lighting",
+    "neg": "a koi fish swimming very slowly in a garden pond, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_10",
+    "neutral": "a butterfly flying over a flower meadow, realistic video, natural lighting",
+    "pos": "a butterfly flying very fast over a flower meadow, realistic video, natural lighting",
+    "neg": "a butterfly flying very slowly over a flower meadow, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_11",
+    "neutral": "a motorcycle driving along a mountain road, realistic video, natural lighting",
+    "pos": "a motorcycle driving very fast along a mountain road, realistic video, natural lighting",
+    "neg": "a motorcycle driving very slowly along a mountain road, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_12",
+    "neutral": "a city bus driving down a busy street, realistic video, natural lighting",
+    "pos": "a city bus driving very fast down a busy street, realistic video, natural lighting",
+    "neg": "a city bus driving very slowly down a busy street, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_13",
+    "neutral": "a tram moving through a European city, realistic video, natural lighting",
+    "pos": "a tram moving very fast through a European city, realistic video, natural lighting",
+    "neg": "a tram moving very slowly through a European city, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_14",
+    "neutral": "a tractor driving across a farm field, realistic video, natural lighting",
+    "pos": "a tractor driving very fast across a farm field, realistic video, natural lighting",
+    "neg": "a tractor driving very slowly across a farm field, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_15",
+    "neutral": "a delivery van driving through a suburb, realistic video, natural lighting",
+    "pos": "a delivery van driving very fast through a suburb, realistic video, natural lighting",
+    "neg": "a delivery van driving very slowly through a suburb, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_16",
+    "neutral": "a kayak moving along a calm river, realistic video, natural lighting",
+    "pos": "a kayak moving very fast along a calm river, realistic video, natural lighting",
+    "neg": "a kayak moving very slowly along a calm river, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_17",
+    "neutral": "a sailboat sailing across the bay, realistic video, natural lighting",
+    "pos": "a sailboat sailing very fast across the bay, realistic video, natural lighting",
+    "neg": "a sailboat sailing very slowly across the bay, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_18",
+    "neutral": "a fishing boat moving out of a harbor, realistic video, natural lighting",
+    "pos": "a fishing boat moving very fast out of a harbor, realistic video, natural lighting",
+    "neg": "a fishing boat moving very slowly out of a harbor, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_19",
+    "neutral": "a hot air balloon floating over rolling hills, realistic video, natural lighting",
+    "pos": "a hot air balloon floating very fast over rolling hills, realistic video, natural lighting",
+    "neg": "a hot air balloon floating very slowly over rolling hills, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_20",
+    "neutral": "a jogger running along a riverside path, realistic video, natural lighting",
+    "pos": "a jogger running very fast along a riverside path, realistic video, natural lighting",
+    "neg": "a jogger running very slowly along a riverside path, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_21",
+    "neutral": "an ice skater gliding across a frozen pond, realistic video, natural lighting",
+    "pos": "an ice skater gliding very fast across a frozen pond, realistic video, natural lighting",
+    "neg": "an ice skater gliding very slowly across a frozen pond, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_22",
+    "neutral": "a skier skiing down a snowy slope, realistic video, natural lighting",
+    "pos": "a skier skiing very fast down a snowy slope, realistic video, natural lighting",
+    "neg": "a skier skiing very slowly down a snowy slope, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_23",
+    "neutral": "a surfer riding a wave at sunset, realistic video, natural lighting",
+    "pos": "a surfer riding very fast a wave at sunset, realistic video, natural lighting",
+    "neg": "a surfer riding very slowly a wave at sunset, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_24",
+    "neutral": "a roller skater skating through a plaza, realistic video, natural lighting",
+    "pos": "a roller skater skating very fast through a plaza, realistic video, natural lighting",
+    "neg": "a roller skater skating very slowly through a plaza, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_25",
+    "neutral": "a hiker walking up a forest trail, realistic video, natural lighting",
+    "pos": "a hiker walking very fast up a forest trail, realistic video, natural lighting",
+    "neg": "a hiker walking very slowly up a forest trail, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_26",
+    "neutral": "a scooter rider riding through a market street, realistic video, natural lighting",
+    "pos": "a scooter rider riding very fast through a market street, realistic video, natural lighting",
+    "neg": "a scooter rider riding very slowly through a market street, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_27",
+    "neutral": "a basketball player dribbling across the court, realistic video, natural lighting",
+    "pos": "a basketball player dribbling very fast across the court, realistic video, natural lighting",
+    "neg": "a basketball player dribbling very slowly across the court, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_28",
+    "neutral": "a toy train moving around a track, realistic video, natural lighting",
+    "pos": "a toy train moving very fast around a track, realistic video, natural lighting",
+    "neg": "a toy train moving very slowly around a track, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_speed_29",
+    "neutral": "a paper airplane flying across a classroom, realistic video, natural lighting",
+    "pos": "a paper airplane flying very fast across a classroom, realistic video, natural lighting",
+    "neg": "a paper airplane flying very slowly across a classroom, realistic video, natural lighting"
+  }
+]

@@ -1,0 +1,8 @@
+# configs/pan_confirm.yaml with the regression vector (vectors_pan_reg.pt, see configs/pan_reg.yaml). 840 videos.
+base: pan_confirm.yaml
+name: pan_reg_confirm
+vector_name: pan_reg
+
+attributes:
+  pan:
+    outcome: {method: regress, controls: [motion]}

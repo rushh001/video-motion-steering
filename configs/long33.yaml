@@ -1,0 +1,17 @@
+# E7: do the findings hold for longer clips? 33 frames (about 2 s at 16 fps) instead of 17. Vectors are tied to the
+# generation settings, so this has its own recordings, vectors and ranges (variant f33): run bench, collect, vectors
+# and calibrate with this config, then the sweep. The sweep repeats confirmation's two places with add vs cap and the
+# prompt edits on the held-out prompts: 22 x (1 + 2 places x 2 methods x 4 alphas + 2) = 418 videos.
+base: confirm.yaml
+name: long33
+variant: f33
+
+generation:
+  num_frames: 33
+  vae_tiling: true             # decoding 33 frames in fp32 may not fit a 16 GB T4 otherwise
+
+sweep:
+  seeds: [0]
+  methods: [add, cap]
+  alphas: [-0.5, 0.5, 1.0, 2.0]
+  baselines: [prompt_pos, prompt_neg]

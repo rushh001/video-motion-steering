@@ -1,0 +1,9 @@
+# configs/zoom.yaml with the regression vector, as configs/pan_reg.yaml: all recorded runs, activations on cam_zoom
+# with total motion held fixed. Vector vectors_zoom_reg.pt.  8 x (1 + 3 x 3 x 4 + 2) = 312 videos.
+base: zoom.yaml
+name: zoom_reg
+vector_name: zoom_reg
+
+attributes:
+  zoom:
+    outcome: {method: regress, controls: [motion]}

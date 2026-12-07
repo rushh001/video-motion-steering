@@ -1,0 +1,9 @@
+# E6: camera direction (pos = pan left, neg = pan right). Run collect, vectors, calibrate, then sweep.
+# The sweep screens the same grid as speed (6 block groups x 5 step windows x 3 alphas, 8 prompts) plus the
+# "pans left" / "pans right" prompt edits: 8 x (1 + 90 + 2) = 744 videos.
+base: default.yaml
+name: camera
+attribute: camera
+
+sweep:
+  baselines: [prompt_pos, prompt_neg]

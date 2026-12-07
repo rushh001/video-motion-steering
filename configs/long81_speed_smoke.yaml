@@ -1,0 +1,7 @@
+# K3 smoke: 2 prompts of long81_speed.yaml at 3 strengths. Same folder (name), so the main run reuses these videos.
+# 2 x (1 + 2 places x 3 alphas + 2) = 18 videos.
+base: long81_speed.yaml
+
+sweep:
+  n_prompts: 2
+  alphas: [0.5, 1.0, 2.0]

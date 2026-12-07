@@ -1,0 +1,122 @@
+[
+  {
+    "id": "eval_zoom_00",
+    "neutral": "an old stone church, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "an old stone church, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "an old stone church, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_01",
+    "neutral": "a tropical lagoon, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a tropical lagoon, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a tropical lagoon, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_02",
+    "neutral": "a busy airport terminal, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a busy airport terminal, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a busy airport terminal, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_03",
+    "neutral": "a cherry blossom park, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a cherry blossom park, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a cherry blossom park, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_04",
+    "neutral": "a misty mountain pass, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a misty mountain pass, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a misty mountain pass, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_05",
+    "neutral": "a city park with benches, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a city park with benches, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a city park with benches, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_06",
+    "neutral": "a wheat field under clouds, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a wheat field under clouds, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a wheat field under clouds, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_07",
+    "neutral": "a coral reef, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a coral reef, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a coral reef, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_08",
+    "neutral": "a cafe with outdoor tables, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a cafe with outdoor tables, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a cafe with outdoor tables, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_09",
+    "neutral": "a forest clearing with a cabin, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a forest clearing with a cabin, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a forest clearing with a cabin, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_10",
+    "neutral": "a pier at sunset, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a pier at sunset, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a pier at sunset, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_11",
+    "neutral": "a greenhouse with plants, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a greenhouse with plants, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a greenhouse with plants, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_12",
+    "neutral": "a parking lot at night, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a parking lot at night, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a parking lot at night, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_13",
+    "neutral": "a cliff above the ocean, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a cliff above the ocean, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a cliff above the ocean, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_14",
+    "neutral": "a city square with pigeons, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a city square with pigeons, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a city square with pigeons, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_15",
+    "neutral": "a log cabin interior, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a log cabin interior, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a log cabin interior, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_16",
+    "neutral": "an autumn forest path, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "an autumn forest path, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "an autumn forest path, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_17",
+    "neutral": "a glacier under blue sky, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a glacier under blue sky, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a glacier under blue sky, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_18",
+    "neutral": "a small fishing village, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a small fishing village, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a small fishing village, the camera zooms out quickly, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_zoom_19",
+    "neutral": "a rooftop garden, the camera zooms quickly, realistic video, natural lighting",
+    "pos": "a rooftop garden, the camera zooms in quickly, realistic video, natural lighting",
+    "neg": "a rooftop garden, the camera zooms out quickly, realistic video, natural lighting"
+  }
+]

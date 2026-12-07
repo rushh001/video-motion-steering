@@ -1,0 +1,13 @@
+# Dose test before screening: which alphas change speed without breaking the video?
+# Blocks 5-9 (the cleanest speed sites), early steps vs all steps, alpha split over the 5 blocks, plus the
+# "very fast" / "very slowly" prompts for scale. 2 prompts x (1 + 2 windows x 6 alphas + 2) = 30 videos, ~40 min.
+base: default.yaml
+name: dose
+
+sweep:
+  n_prompts: 2
+  alphas: [-2.0, -1.0, -0.5, 0.5, 1.0, 2.0]
+  configs:
+    - {layers: [5, 6, 7, 8, 9], window: [0.0, 0.3]}
+    - {layers: [5, 6, 7, 8, 9], window: [0.0, 1.0]}
+  baselines: [prompt_pos, prompt_neg]

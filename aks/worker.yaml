@@ -1,0 +1,41 @@
+# One A100 worker pod on Welldoc's AKS cluster wd-az-genai-llm (node pool gpunodepool1, autoscales 0-3).
+# Asking for the GPU makes the autoscaler add an A100 machine if the running one is busy (about 5-10 min).
+# The pod stops itself 2 h after the last activity (no steer/vbench process and no touch of /work/heartbeat),
+# so the machine is removed again. See docs/04_HOW_TO_RUN.md, "A100 on AKS".
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vms-a100
+  namespace: vms-research
+  labels: {app: vms-research}
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 259200          # hard stop after 3 days
+  nodeSelector: {agentpool: gpunodepool1}
+  tolerations: [{key: llm-workload, operator: Equal, value: "true", effect: NoSchedule}]
+  containers:
+  - name: worker
+    image: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+    resources:
+      requests: {cpu: "16", memory: 160Gi, nvidia.com/gpu: 1}
+      limits: {cpu: "22", memory: 200Gi, nvidia.com/gpu: 1}
+    env:
+    - {name: HF_HOME, value: /work/hf}
+    - {name: VMS_OUTPUT, value: /work/vms_out}
+    - {name: PYTHONUNBUFFERED, value: "1"}
+    workingDir: /work
+    command: ["bash", "-c"]
+    args:
+    - |
+      mkdir -p /work && touch /work/heartbeat
+      apt-get update -qq && apt-get install -y -qq procps ffmpeg wget unzip > /dev/null 2>&1 || true
+      while true; do
+        idle=$(( $(date +%s) - $(stat -c %Y /work/heartbeat) ))
+        if pgrep -f "steer\.|vbench" > /dev/null || [ "$idle" -lt 7200 ]; then sleep 300; else echo "idle 2 h: exiting"; exit 0; fi
+      done
+    volumeMounts:
+    - {name: work, mountPath: /work}
+    - {name: shm, mountPath: /dev/shm}
+  volumes:
+  - {name: work, emptyDir: {sizeLimit: 200Gi}}
+  - {name: shm, emptyDir: {medium: Memory, sizeLimit: 16Gi}}

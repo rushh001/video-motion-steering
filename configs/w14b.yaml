@@ -1,0 +1,22 @@
+# Wan2.1-T2V-14B: does what was found on the 1.3B model hold at about 10x the size? Same generation settings
+# (480x832, 17 frames, 20 steps, guidance 5), same prompts. The 14B ships the identical umT5 text encoder and VAE
+# (same file hashes on Hugging Face), so the 1.3B text cache serves it unchanged. variant w14b keeps its activations,
+# vectors and ranges apart from the 1.3B ones. 40 blocks of width 5120 (1.3B: 30 of 1536).
+base: default.yaml
+name: w14b
+variant: w14b
+
+model:
+  id: Wan-AI/Wan2.1-T2V-14B-Diffusers
+  transformer_dtype: bfloat16  # A100; the 14B is released in bf16
+
+sweep:
+  layer_groups:
+    b00-04: [0, 1, 2, 3, 4]
+    b05-09: [5, 6, 7, 8, 9]
+    b10-14: [10, 11, 12, 13, 14]
+    b15-19: [15, 16, 17, 18, 19]
+    b20-24: [20, 21, 22, 23, 24]
+    b25-29: [25, 26, 27, 28, 29]
+    b30-34: [30, 31, 32, 33, 34]
+    b35-39: [35, 36, 37, 38, 39]

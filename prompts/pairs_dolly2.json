@@ -1,0 +1,152 @@
+[
+  {
+    "id": "dolly2_00",
+    "pos": "a mountain lake at sunrise, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a mountain lake at sunrise, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_01",
+    "pos": "a quiet village street, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a quiet village street, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_02",
+    "pos": "a library with tall bookshelves, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a library with tall bookshelves, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_03",
+    "pos": "a beach with palm trees, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a beach with palm trees, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_04",
+    "pos": "a desert with sand dunes, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a desert with sand dunes, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_05",
+    "pos": "a city skyline at night, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a city skyline at night, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_06",
+    "pos": "a field of sunflowers, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a field of sunflowers, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_07",
+    "pos": "a snowy pine forest, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a snowy pine forest, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_08",
+    "pos": "a harbor with fishing boats, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a harbor with fishing boats, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_09",
+    "pos": "a modern kitchen, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a modern kitchen, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_10",
+    "pos": "a castle on a hill, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a castle on a hill, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_11",
+    "pos": "green rice terraces, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "green rice terraces, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_12",
+    "pos": "a lighthouse on a rocky coast, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a lighthouse on a rocky coast, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_13",
+    "pos": "a cozy living room, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a cozy living room, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_14",
+    "pos": "a vineyard at sunset, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a vineyard at sunset, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_15",
+    "pos": "a train station platform, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a train station platform, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_16",
+    "pos": "an empty classroom, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "an empty classroom, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_17",
+    "pos": "a garden with a stone fountain, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a garden with a stone fountain, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_18",
+    "pos": "a canyon with red rocks, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a canyon with red rocks, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_19",
+    "pos": "a row of colorful houses, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a row of colorful houses, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_20",
+    "pos": "a waterfall in a jungle, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a waterfall in a jungle, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_21",
+    "pos": "a museum hall with statues, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a museum hall with statues, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_22",
+    "pos": "a farmhouse in a valley, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a farmhouse in a valley, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_23",
+    "pos": "a frozen lake with mountains, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a frozen lake with mountains, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_24",
+    "pos": "a street market with stalls, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a street market with stalls, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_25",
+    "pos": "a bamboo forest, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a bamboo forest, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_26",
+    "pos": "an office with desks, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "an office with desks, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_27",
+    "pos": "a bridge over a river, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a bridge over a river, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_28",
+    "pos": "a lavender field, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a lavender field, the camera stays still, realistic video, natural lighting"
+  },
+  {
+    "id": "dolly2_29",
+    "pos": "a snowy village at dusk, the camera moves forward through the scene, realistic video, natural lighting",
+    "neg": "a snowy village at dusk, the camera stays still, realistic video, natural lighting"
+  }
+]

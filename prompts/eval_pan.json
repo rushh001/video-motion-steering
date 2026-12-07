@@ -1,0 +1,122 @@
+[
+  {
+    "id": "eval_pan_00",
+    "neutral": "an old stone church, the camera pans quickly, realistic video, natural lighting",
+    "pos": "an old stone church, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "an old stone church, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_01",
+    "neutral": "a tropical lagoon, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a tropical lagoon, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a tropical lagoon, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_02",
+    "neutral": "a busy airport terminal, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a busy airport terminal, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a busy airport terminal, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_03",
+    "neutral": "a cherry blossom park, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a cherry blossom park, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a cherry blossom park, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_04",
+    "neutral": "a misty mountain pass, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a misty mountain pass, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a misty mountain pass, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_05",
+    "neutral": "a city park with benches, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a city park with benches, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a city park with benches, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_06",
+    "neutral": "a wheat field under clouds, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a wheat field under clouds, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a wheat field under clouds, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_07",
+    "neutral": "a coral reef, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a coral reef, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a coral reef, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_08",
+    "neutral": "a cafe with outdoor tables, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a cafe with outdoor tables, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a cafe with outdoor tables, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_09",
+    "neutral": "a forest clearing with a cabin, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a forest clearing with a cabin, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a forest clearing with a cabin, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_10",
+    "neutral": "a pier at sunset, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a pier at sunset, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a pier at sunset, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_11",
+    "neutral": "a greenhouse with plants, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a greenhouse with plants, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a greenhouse with plants, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_12",
+    "neutral": "a parking lot at night, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a parking lot at night, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a parking lot at night, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_13",
+    "neutral": "a cliff above the ocean, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a cliff above the ocean, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a cliff above the ocean, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_14",
+    "neutral": "a city square with pigeons, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a city square with pigeons, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a city square with pigeons, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_15",
+    "neutral": "a log cabin interior, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a log cabin interior, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a log cabin interior, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_16",
+    "neutral": "an autumn forest path, the camera pans quickly, realistic video, natural lighting",
+    "pos": "an autumn forest path, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "an autumn forest path, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_17",
+    "neutral": "a glacier under blue sky, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a glacier under blue sky, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a glacier under blue sky, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_18",
+    "neutral": "a small fishing village, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a small fishing village, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a small fishing village, the camera pans quickly to the right, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_pan_19",
+    "neutral": "a rooftop garden, the camera pans quickly, realistic video, natural lighting",
+    "pos": "a rooftop garden, the camera pans quickly to the left, realistic video, natural lighting",
+    "neg": "a rooftop garden, the camera pans quickly to the right, realistic video, natural lighting"
+  }
+]

@@ -1,0 +1,9 @@
+# configs/w14b_pan.yaml with the group-difference vector (labelled runs, margin 0.2) from the same recordings:
+# vectors_pan_w14b.pt. Its sweep is optional; on the 1.3B the regression vector did better.
+base: w14b_pan.yaml
+name: w14b_pan_diff
+vector_name: pan_w14b
+
+attributes:
+  pan:
+    outcome: {method: diff, controls: [motion]}

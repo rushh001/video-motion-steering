@@ -1,0 +1,23 @@
+# E3 + E5: compare add / norm / cap at the best places found in screening, plus the prompt and text baselines.
+# Runs on held-out test prompts 8-29, which screening (prompts 0-7) did not choose places on.
+# 22 prompts x 2 seeds x (1 + 2 places x 3 methods x 7 alphas + 2 prompts + 3 text) = 2112 videos, about 37 h on
+# T4 x2. The first run (31 Oct) had seed 0 and 5 alphas; re-runs add the rest without redoing anything.
+base: default.yaml
+name: confirm
+
+sweep:
+  n_prompts: 22
+  prompt_offset: 8
+  seeds: [0, 1]
+  methods: [add, norm, cap]
+  # Screening (29-30 Oct 2026): the useful range is about -0.5 to +1. +2 is included so that plain addition reaches
+  # its glitch zone, where capping should matter; -1 is where plain addition freezes the video. +-0.25 give the
+  # matched-motion comparison points in the small-change range, where steering on all steps is still clean.
+  alphas: [-1.0, -0.5, -0.25, 0.25, 0.5, 1.0, 2.0]
+  # Place A: the most speed per glitch in screening: blocks 15-19 on steps 10-30% (+3.0 motion at alpha 1, warp
+  # +0.013, DINO 0.79; 8 prompts). Place B: the same blocks on all steps, where over-steering happens.
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 1.0]}
+  baselines: [prompt_pos, prompt_neg, text_emb]
+  text_alphas: [1.0, 2.0, 4.0]   # smoke test (31 Oct 2026): text alpha 1 barely changed motion (0.09 vs 0.08)

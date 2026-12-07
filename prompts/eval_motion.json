@@ -1,0 +1,122 @@
+[
+  {
+    "id": "eval_motion_00",
+    "neutral": "a seaside town, realistic video, natural lighting",
+    "pos": "a seaside town, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a seaside town, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_01",
+    "neutral": "a jungle clearing, realistic video, natural lighting",
+    "pos": "a jungle clearing, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a jungle clearing, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_02",
+    "neutral": "a shopping street, realistic video, natural lighting",
+    "pos": "a shopping street, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a shopping street, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_03",
+    "neutral": "a mountain meadow, realistic video, natural lighting",
+    "pos": "a mountain meadow, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a mountain meadow, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_04",
+    "neutral": "a canal in a city, realistic video, natural lighting",
+    "pos": "a canal in a city, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a canal in a city, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_05",
+    "neutral": "a sports field, realistic video, natural lighting",
+    "pos": "a sports field, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a sports field, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_06",
+    "neutral": "a botanical garden, realistic video, natural lighting",
+    "pos": "a botanical garden, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a botanical garden, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_07",
+    "neutral": "a railway yard, realistic video, natural lighting",
+    "pos": "a railway yard, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a railway yard, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_08",
+    "neutral": "a lakeside campsite, realistic video, natural lighting",
+    "pos": "a lakeside campsite, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a lakeside campsite, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_09",
+    "neutral": "a busy pier, realistic video, natural lighting",
+    "pos": "a busy pier, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a busy pier, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_10",
+    "neutral": "a pine forest, realistic video, natural lighting",
+    "pos": "a pine forest, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a pine forest, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_11",
+    "neutral": "a town fountain, realistic video, natural lighting",
+    "pos": "a town fountain, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a town fountain, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_12",
+    "neutral": "a flower market, realistic video, natural lighting",
+    "pos": "a flower market, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a flower market, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_13",
+    "neutral": "a frozen pond, realistic video, natural lighting",
+    "pos": "a frozen pond, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a frozen pond, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_14",
+    "neutral": "a beach boardwalk, realistic video, natural lighting",
+    "pos": "a beach boardwalk, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a beach boardwalk, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_15",
+    "neutral": "a construction site, realistic video, natural lighting",
+    "pos": "a construction site, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a construction site, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_16",
+    "neutral": "a zoo enclosure, realistic video, natural lighting",
+    "pos": "a zoo enclosure, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a zoo enclosure, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_17",
+    "neutral": "a harbor at dawn, realistic video, natural lighting",
+    "pos": "a harbor at dawn, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a harbor at dawn, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_18",
+    "neutral": "a rice field, realistic video, natural lighting",
+    "pos": "a rice field, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a rice field, calm and almost motionless, realistic video, natural lighting"
+  },
+  {
+    "id": "eval_motion_19",
+    "neutral": "a city rooftop, realistic video, natural lighting",
+    "pos": "a city rooftop, busy with lots of movement, realistic video, natural lighting",
+    "neg": "a city rooftop, calm and almost motionless, realistic video, natural lighting"
+  }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "id": "pilot_pan_00",
+  "neutral": "an old stone church, realistic video, natural lighting",
+  "pos": "an old stone church, the camera pans quickly to the left, realistic video, natural lighting",
+  "neg": "an old stone church, the camera pans quickly to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_track_00",
+  "neutral": "an old stone church, realistic video, natural lighting",
+  "pos": "an old stone church, tracking shot, the camera moves sideways to the left, realistic video, natural lighting",
+  "neg": "an old stone church, tracking shot, the camera moves sideways to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_zoom_00",
+  "neutral": "an old stone church, realistic video, natural lighting",
+  "pos": "an old stone church, the camera slowly zooms in, realistic video, natural lighting",
+  "neg": "an old stone church, the camera slowly zooms out, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_dolly_00",
+  "neutral": "an old stone church, realistic video, natural lighting",
+  "pos": "an old stone church, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+  "neg": "an old stone church, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_pan_01",
+  "neutral": "a tropical lagoon, realistic video, natural lighting",
+  "pos": "a tropical lagoon, the camera pans quickly to the left, realistic video, natural lighting",
+  "neg": "a tropical lagoon, the camera pans quickly to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_track_01",
+  "neutral": "a tropical lagoon, realistic video, natural lighting",
+  "pos": "a tropical lagoon, tracking shot, the camera moves sideways to the left, realistic video, natural lighting",
+  "neg": "a tropical lagoon, tracking shot, the camera moves sideways to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_zoom_01",
+  "neutral": "a tropical lagoon, realistic video, natural lighting",
+  "pos": "a tropical lagoon, the camera slowly zooms in, realistic video, natural lighting",
+  "neg": "a tropical lagoon, the camera slowly zooms out, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_dolly_01",
+  "neutral": "a tropical lagoon, realistic video, natural lighting",
+  "pos": "a tropical lagoon, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+  "neg": "a tropical lagoon, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_pan_02",
+  "neutral": "a busy airport terminal, realistic video, natural lighting",
+  "pos": "a busy airport terminal, the camera pans quickly to the left, realistic video, natural lighting",
+  "neg": "a busy airport terminal, the camera pans quickly to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_track_02",
+  "neutral": "a busy airport terminal, realistic video, natural lighting",
+  "pos": "a busy airport terminal, tracking shot, the camera moves sideways to the left, realistic video, natural lighting",
+  "neg": "a busy airport terminal, tracking shot, the camera moves sideways to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_zoom_02",
+  "neutral": "a busy airport terminal, realistic video, natural lighting",
+  "pos": "a busy airport terminal, the camera slowly zooms in, realistic video, natural lighting",
+  "neg": "a busy airport terminal, the camera slowly zooms out, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_dolly_02",
+  "neutral": "a busy airport terminal, realistic video, natural lighting",
+  "pos": "a busy airport terminal, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+  "neg": "a busy airport terminal, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_pan_03",
+  "neutral": "a cherry blossom park, realistic video, natural lighting",
+  "pos": "a cherry blossom park, the camera pans quickly to the left, realistic video, natural lighting",
+  "neg": "a cherry blossom park, the camera pans quickly to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_track_03",
+  "neutral": "a cherry blossom park, realistic video, natural lighting",
+  "pos": "a cherry blossom park, tracking shot, the camera moves sideways to the left, realistic video, natural lighting",
+  "neg": "a cherry blossom park, tracking shot, the camera moves sideways to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_zoom_03",
+  "neutral": "a cherry blossom park, realistic video, natural lighting",
+  "pos": "a cherry blossom park, the camera slowly zooms in, realistic video, natural lighting",
+  "neg": "a cherry blossom park, the camera slowly zooms out, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_dolly_03",
+  "neutral": "a cherry blossom park, realistic video, natural lighting",
+  "pos": "a cherry blossom park, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+  "neg": "a cherry blossom park, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_pan_04",
+  "neutral": "a misty mountain pass, realistic video, natural lighting",
+  "pos": "a misty mountain pass, the camera pans quickly to the left, realistic video, natural lighting",
+  "neg": "a misty mountain pass, the camera pans quickly to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_track_04",
+  "neutral": "a misty mountain pass, realistic video, natural lighting",
+  "pos": "a misty mountain pass, tracking shot, the camera moves sideways to the left, realistic video, natural lighting",
+  "neg": "a misty mountain pass, tracking shot, the camera moves sideways to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_zoom_04",
+  "neutral": "a misty mountain pass, realistic video, natural lighting",
+  "pos": "a misty mountain pass, the camera slowly zooms in, realistic video, natural lighting",
+  "neg": "a misty mountain pass, the camera slowly zooms out, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_dolly_04",
+  "neutral": "a misty mountain pass, realistic video, natural lighting",
+  "pos": "a misty mountain pass, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+  "neg": "a misty mountain pass, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_pan_05",
+  "neutral": "a city park with benches, realistic video, natural lighting",
+  "pos": "a city park with benches, the camera pans quickly to the left, realistic video, natural lighting",
+  "neg": "a city park with benches, the camera pans quickly to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_track_05",
+  "neutral": "a city park with benches, realistic video, natural lighting",
+  "pos": "a city park with benches, tracking shot, the camera moves sideways to the left, realistic video, natural lighting",
+  "neg": "a city park with benches, tracking shot, the camera moves sideways to the right, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_zoom_05",
+  "neutral": "a city park with benches, realistic video, natural lighting",
+  "pos": "a city park with benches, the camera slowly zooms in, realistic video, natural lighting",
+  "neg": "a city park with benches, the camera slowly zooms out, realistic video, natural lighting"
+ },
+ {
+  "id": "pilot_dolly_05",
+  "neutral": "a city park with benches, realistic video, natural lighting",
+  "pos": "a city park with benches, the camera moves forward through the scene, drone shot, realistic video, natural lighting",
+  "neg": "a city park with benches, static shot, the camera stays completely still on a tripod, realistic video, natural lighting"
+ }
+]
