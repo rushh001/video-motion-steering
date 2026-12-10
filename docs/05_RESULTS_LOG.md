@@ -10,6 +10,79 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 10 Dec 2026: the paper runs K1–K3 on Kaggle T4: free-form prompts, both guidance passes, 81 frames (1,322 videos)
+
+- **Why:** reviewer questions from the paper plan (`paper/PLAN.md`): prompts all from our template (K1), the prompt pass only (K2), short clips (K3). The A100 is gone, so everything ran on Kaggle T4 x2 (accounts 1–4), Wan2.1-1.3B.
+- **Stages:** `encode-free` (CPU), `free` (4 kernels), `both-passes`, `long-smoke`, all with `--state vms-state`. The merged tables are in `results/combined/vms_out/sweep/{speed_free,pan_free,confirm_both,long81_speed,long81_pan}`, and the summaries in `figures/<name>/summary.md`.
+- **Prompts (K1):** from VBench, not written by us (`prompts/build_free_prompts.py`).
+  - **Speed:** 20 prompts drawn at random from VBench's motion list, after dropping prompts that already state a speed or describe a still subject. The edits insert only "very fast" / "very slowly".
+  - **Pan:** VBench's 10 pan scenes plus 10 drawn at random from its general list. The neutral prompt has no camera words; the edits are VBench's own ", pan left" / ", pan right".
+
+**K1, speed on VBench prompts (`speed_free`, 680 videos, 20 prompts × 2 seeds): H3 replicates.**
+- **Prompt edits:**
+  - "very fast" sped up 34 of 40 videos (median +1.41, LPIPS 0.46);
+  - "very slowly" slowed 23 of 40, which is chance (median −0.05). Unsteered motion median is 0.58.
+- **Steering, steps 10–30%:** moves speed the intended way in 40 of 40 videos at every α from −1 to +2. The median change is −0.45 at −1 and +2.13 at +1, with DINO 0.71–0.88 for |α| ≤ 1.
+- **At the prompt's own speed (H3),** steering minus prompt edit:
+
+  | edit | place | n | ΔLPIPS | ΔDINO | Δwarp_err | ΔCLIP |
+  |---|---|---|---|---|---|---|
+  | "very fast" | all steps | 18 | −0.150 [−0.208, −0.090] | +0.158 [+0.078, +0.231] | +0.018 [+0.010, +0.029] | −0.34 [−0.86, +0.16] |
+  | "very fast" | steps 10–30% | 17 | −0.113 [−0.152, −0.074] | +0.142 [+0.085, +0.203] | +0.009 [+0.005, +0.014] | −0.74 [−1.48, −0.03] |
+  | "very slowly" | all steps | 17 | −0.177 [−0.227, −0.131] | +0.188 [+0.129, +0.249] | −0.002 [−0.007, +0.002] | −0.71 [−1.30, −0.19] |
+  | "very slowly" | steps 10–30% | 17 | −0.186 [−0.235, −0.144] | +0.186 [+0.124, +0.243] | −0.001 [−0.006, +0.002] | −0.66 [−1.31, −0.03] |
+
+- **Reading:**
+  - Scene preservation matches the template prompts (17 frames: ΔLPIPS −0.11 to −0.19).
+  - Costs, as before: speeding up adds a few more glitches (warp_err +0.009 to +0.018).
+  - New: a small CLIP drop (−0.3 to −0.7). Report it.
+
+**K1, pan on VBench scenes without camera words (`pan_free`, 360 videos, 20 scenes × 2 seeds, regression vector, blocks 15–19, steps 10–30%): direction steers; VBench's wording does not.**
+
+| α | pairs + > − | scenes | median difference (% width / frame) | intact (+ / −) | DINO |
+|---|---|---|---|---|---|
+| 0.5 | 34/40 (p = 8e-6) | 17/20 | +0.23 | 100% / 100% | 0.86 |
+| 1 | 39/40 (p = 7e-11) | 19/20 | +0.56 | 98% / 98% | 0.78–0.80 |
+| 1.5 | 40/40 (p = 2e-12) | 20/20 | +0.57 | 75% / 85% | 0.64–0.71 |
+
+- **Unsteered:** median cam_dx −0.02; only 10 of 40 videos pan clearly.
+- **VBench's prompt edits fail:** ", pan left" raised cam_dx in 26 of 40 videos, and ", pan right" raised it in 25 of 40. Both moved it the same way, so the direction is not followed.
+- **Reading:** the pan vector, learned on "<scene>, the camera pans quickly" prompts, gives a directed pan to free-form prompts that never mention the camera. This is stronger than the 5 Nov confirmation, where the prompt asked for a pan.
+
+**K2, steering both guidance passes (`confirm_both`, 242 videos, prompts 08–29, seed 0): steering the negative-prompt pass too cancels most of the effect.** Paired with the prompt-pass-only videos of `confirm`, with the same prompt, seed, place and α:
+
+| steps | α | Δmotion, prompt pass only | Δmotion, both passes | LPIPS, prompt only / both | broken, prompt only / both |
+|---|---|---|---|---|---|
+| 10–30% | −0.5 | −0.22 | −0.06 | 0.34 / 0.14 | 0% / 0% |
+| 10–30% | +0.5 | +0.73 | +0.09 | 0.29 / 0.12 | 0% / 0% |
+| 10–30% | +1 | +2.68 | +0.17 | 0.41 / 0.19 | 9% / 0% |
+| 10–30% | +2 | +9.99 | +0.45 | 0.50 / 0.26 | 50% / 5% |
+| all | +0.5 | +8.12 | +0.22 | 0.43 / 0.20 | 41% / 0% |
+| all | +1 | +18.8 | +0.69 | 0.58 / 0.29 | 96% / 0% |
+| all | +2 | +35.3 | +4.71 | 0.78 / 0.41 | 100% / 27% |
+
+- **The effect shrinks:** at the same α, steering both passes changes motion 4–40× less. In 19–22 of 22 videos per condition it moves less than steering the prompt pass alone.
+- **Why:** the guided prediction is uncond + 5·(cond − uncond). An edit to the prompt pass only is multiplied by the guidance scale; the same edit on both passes mostly cancels in the difference.
+- **Reading:** steer the prompt pass, as we did. Steering both passes is not a better method, just a much weaker push. A matched-motion comparison would need about 10× larger α (not run).
+
+**K3, 81 frames (`long-smoke`): T4 benchmark and the 17-frame vectors at 81 frames.**
+- **Benchmark (T4, fp16, VAE tiling):**
+  - 49 frames: 422 s per video without decode, 568 s with.
+  - 81 frames: 1,046 s and 1,289 s; about 25 min per video with scoring.
+  - Peak memory as reported by `steer.bench`: 4.7–4.9 GB.
+- **Speed, 2 prompts × seed 0,** with the 17-frame vector (`vectors_any_length`):
+
+  | prompt (unsteered motion) | steps 10–30%, α 0.5 / 1 / 2 | DINO | all steps α 0.5 (DINO) | "very fast" / "very slowly" |
+  |---|---|---|---|---|
+  | 08 (0.18) | 0.56 / 12.0 / 31.9 | 0.92 / 0.86 / 0.85 | 16.8 (0.88) | 0.15 / 0.23 |
+  | 09 (0.26) | 1.22 / 3.72 / 17.7 | 0.85 / 0.81 / 0.69 | 7.9 (0.66) | 0.41 / 0.40 |
+
+  - **The 17-frame vector steers 81-frame clips,** with no new recordings.
+  - **Neither prompt edit changed the speed** at 81 frames.
+  - **All steps is far too strong at this length.**
+- **Pan, 2 scenes:** α +1 panned further than −1 in 2 of 2 scenes (median difference +0.47); one of the two +1 videos broke.
+- **Next:** `long81` (60 speed and 70 pan videos, steps 10–30% only, `long81-a/-b` on account 3 and `long81-c` on account 4).
+
 ## 6 Nov 2026: Wan2.1-14B: speed and pan steering carry over, cleaner but about 3× weaker per α (A100, 1,824 videos)
 
 - **Where:**

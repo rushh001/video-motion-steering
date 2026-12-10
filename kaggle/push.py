@@ -191,6 +191,12 @@ STAGES = {
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/long81_speed_smoke.yaml"],
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/long81_pan_smoke.yaml"],
     ]},
+    # K3 main: speed and pan at 81 frames (about 25 min per video on a T4, scoring included; split over kernels).
+    "long81": {"gpu": True, "sources": [], "commands": [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/long81_speed.yaml"],
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/long81_pan.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/long81_speed.yaml"],
+    ]},
 }
 
 

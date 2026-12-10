@@ -1,7 +1,10 @@
-# K3 smoke: 2 prompts of long81_speed.yaml at 3 strengths. Same folder (name), so the main run reuses these videos.
-# 2 x (1 + 2 places x 3 alphas + 2) = 18 videos.
+# K3 smoke (run 8-10 Dec 2026): 2 prompts at confirmation's two places and 3 strengths. Same folder (name), so the
+# main run (long81_speed.yaml) reuses these videos.  2 x (1 + 2 places x 3 alphas + 2) = 18 videos.
 base: long81_speed.yaml
 
 sweep:
   n_prompts: 2
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 1.0]}
   alphas: [0.5, 1.0, 2.0]
