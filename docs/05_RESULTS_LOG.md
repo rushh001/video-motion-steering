@@ -10,6 +10,42 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 14 Dec 2026: 81 frames (Wan's native 5 s): the 17-frame vectors still steer speed and pan (K3 main, Kaggle T4, 133 videos)
+
+- **Where:** `long81` on Kaggle, kernels `long81-a/-b` (account 3) and `long81-c` (account 4), about 25 min per video with scoring. `long81-a` hit the 10 h budget with 5 pan videos left (scenes 08 and 09); `long81-d` finishes them.
+- **Design:**
+  - The 17-frame vectors (`vectors_speed.pt`, `vectors_pan_reg.pt`), with `vectors_any_length`.
+  - Blocks 15–19 on steps 10–30%, seed 0.
+  - Speed: held-out prompts 08–17. Pan: eval scenes 00–09.
+  - The smoke videos (all steps, α 2) are in the same folders.
+
+**Speed (`long81_speed`, 60 of 60 videos plus the smoke run's 8).**
+- **Unsteered motion:** median 0.38.
+- **Prompt edits:**
+  - "very fast" sped up 8 of 10 videos (median +0.30, LPIPS 0.32);
+  - "very slowly" slowed 5 of 10, which is chance (median 0.00).
+- **Steering, steps 10–30%:**
+
+  | α | faster | median Δmotion | LPIPS | DINO | broken |
+  |---|---|---|---|---|---|
+  | +0.25 | 9/10 | +0.19 | 0.12 | 0.94 | 0% |
+  | +0.5 | 9/10 | +0.38 | 0.17 | 0.87 | 0% |
+  | +1 | 10/10 | +1.81 | 0.26 | 0.81 | 10% |
+  | +2 (smoke, 2 prompts) | 2/2 | +24.6 | 0.43 | 0.77 | 2/2 |
+
+- **At "very fast"'s own speed (H3), steps 10–30%:** ΔLPIPS −0.181 [−0.330, −0.081], ΔDINO +0.278 [+0.156, +0.400], Δwarp_err −0.001, ΔCLIP −0.73 [−3.37, +0.82]. Only 5 prompts reached a matchable speed, so this is supportive but small. "Very slowly" gave nothing to match.
+
+**Pan (`long81_pan`, 65 of 70 videos):** with the regression vector, +α pans further than −α.
+- At α 0.5: in 10 of 10 scenes, median difference +0.15, all intact, DINO 0.86.
+- At α 1: in 9 of 9, median +0.51, 89% / 100% intact, DINO 0.72.
+- The prompt edits "pans quickly to the left / right" moved the camera the intended way in 6 of 8 and 5 of 8 videos.
+
+**What this shows:**
+- **The knobs work at Wan's native length without new recordings.** Vectors recorded on 17-frame clips (1 s) steer 81-frame clips (5 s).
+- **The same steps window and blocks work.**
+- **The α scale shifts:** at 17 frames α +1 on steps 10–30% added +2.7 (confirmation); here it adds +1.8. All steps is far too strong at 81 frames (smoke: α 0.5 gave +7.9 to +16.8).
+- **The paper can report every main result at 81 frames:** speed knob vs prompt edits, pan direction. The cap and the 14B were not run at 81 frames.
+
 ## 10 Dec 2026: the paper runs K1–K3 on Kaggle T4: free-form prompts, both guidance passes, 81 frames (1,322 videos)
 
 - **Why:** reviewer questions from the paper plan (`paper/PLAN.md`): prompts all from our template (K1), the prompt pass only (K2), short clips (K3). The A100 is gone, so everything ran on Kaggle T4 x2 (accounts 1–4), Wan2.1-1.3B.
