@@ -91,8 +91,8 @@ a limiter;
 \textbf{Steering in language models.} Contrastive activation addition adds the mean activation difference between
 prompts with and without a property~\citep{turner2023actadd,rimsky2024caa}. Steering vectors can be unreliable on
 individual inputs~\citep{tan2024}, and prompting often beats steering on concept benchmarks~\citep{axbench2025}.
-\citet{assistantaxis2026} cap activations along a direction to their normal range; we carry this idea to diffusion.
-\citet{neymansteer2026} frame steering as estimating the gradient of an outcome regression, which is close in
+The Assistant Axis work~\citep{assistantaxis2026} caps activations along a direction to their normal range; we carry this idea to diffusion.
+Arbour et al.~\citep{neymansteer2026} frame steering as estimating the gradient of an outcome regression, which is close in
 spirit to our outcome-labelled vectors.
 
 \textbf{Steering in image diffusion.} SHIFT~\citep{shift2026} finds that one time-independent vector suffices in
@@ -105,11 +105,11 @@ feedback controller~\citep{lalqr2026}. MUTE and EraseSAE erase concepts~\citep{m
 ``massive activation'' dimensions for coherence~\citep{stas2026}. Several studies find that motion is decided early
 in denoising~\citep{motiontimesteps2025,li2026physics,thaw2026}, and that what is readable and what is causally
 effective separate across depth~\citep{reins2026,esmati2026}; our map agrees with both and adds where a speed
-vector can be \emph{applied}. Closest to our pan result, \citet{kneifl2026} fit directions to simulator labels
+vector can be \emph{applied}. Closest to our pan result, Kneifl et al.~\citep{kneifl2026} fit directions to simulator labels
 of object speed and direction in image-to-video models and flip a rolling ball's direction; they report that a
 single pooled vector does not steer and use per-token directions. We steer camera pan in text-to-video with one
 pooled vector, learned from the model's own outputs, and show why the prompt-contrast vector fails.
-\citet{verdini2026tts} find that clamping is more stable than addition for a speaking-rate axis in speech
+Verdini et al.~\citep{verdini2026tts} find that clamping is more stable than addition for a speaking-rate axis in speech
 synthesis, which matches our capping result in another modality.
 
 \textbf{Motion control without steering.} TokenDial learns additive token offsets as sliders, including a speed

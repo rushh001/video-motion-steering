@@ -86,7 +86,7 @@ def fig_where_when() -> None:
     sm = results("stepmap")
     sm = sm[sm["kind"] == "steer"]
 
-    fig, ax = plt.subplots(1, 3, figsize=(7.0, 2.3), gridspec_kw={"width_ratios": [1.3, 0.85, 1.25], "wspace": 0.62})
+    fig, ax = plt.subplots(1, 3, figsize=(7.0, 2.3), gridspec_kw={"width_ratios": [1.3, 0.85, 1.25], "wspace": 0.72})
     im = ax[0].imshow(acc.T, origin="lower", aspect="auto", cmap=SEQ, vmin=0.5, vmax=1.0)
     ax[0].set(xlabel="denoising step (of 20)", ylabel="block (of 30)", title="(a) Readable: pair accuracy")
     ax[0].set_xticks([0, 5, 10, 15, 19]); ax[0].set_yticks([0, 5, 10, 15, 20, 25, 29])
@@ -101,7 +101,8 @@ def fig_where_when() -> None:
                        color="white" if v > 0.6 * np.nanmax(grid.to_numpy()) else INK)
     ax[1].set_xticks(range(4), ["0–10%", "10–30%", "30–60%", "60–100%"], rotation=30, ha="right")
     ax[1].set_yticks(range(len(groups)), [g[1:].replace("-", "–") for g in groups])
-    ax[1].set(xlabel="steps steered (rows: blocks steered)", title="(b) Steerable: Δmotion, α = 1")
+    ax[1].set(xlabel="steps steered", title="(b) Steerable: Δmotion, α = 1")
+    ax[1].set_ylabel("blocks", labelpad=1)
 
     wins = sorted(sm["window"].unique(), key=lambda w: float(w.split("-")[0]))
     x = np.arange(len(wins))
@@ -115,7 +116,7 @@ def fig_where_when() -> None:
                                                                 for w, a, b, c in zip(wins, m, lo, hi)}
     ax[2].set_xticks(x, [f"{int(round(float(w.split('-')[0]) * 20))}–{int(round(float(w.split('-')[1]) * 20)) - 1}"
                          for w in wins], rotation=45, ha="right")
-    ax[2].set(xlabel="steps steered (two at a time, blocks 15–19)", ylabel="Δmotion (% width / frame)",
+    ax[2].set(xlabel="steps steered (two at a time)", ylabel="Δmotion (% width / frame)",
               title="(c) When: the step map")
     ax[2].yaxis.grid(True); ax[2].set_axisbelow(True)
     ax[2].legend(frameon=False, loc="upper right")
