@@ -10,6 +10,12 @@ the same outputs for the real tokens either way, up to floating-point rounding. 
 the pipeline bit for bit.
 
     python -m steer.text_cache --config configs/default.yaml
+
+CogVideoX (`model.family: cogvideox`) uses T5-XXL and, unlike Wan, encodes each prompt padded to 226 tokens with no
+attention mask, so the padding positions carry real features. Its cache stores all 226 positions per prompt (fp16).
+That is about 15 times more tokens per prompt, too slow on CPU: run it on a GPU, in fp16 as its pipeline does.
+
+    python -m steer.text_cache --config configs/cogx.yaml --device cuda --dtype float16
 """
 from __future__ import annotations
 
@@ -42,16 +48,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("--out", default=None, help="output file (default cache/text_embeds.pt)")
-    ap.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float32"],
-                    help="encoder precision on CPU; float32 needs about 23 GB RAM")
+    ap.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float32", "float16"],
+                    help="encoder precision; on CPU float32 needs about 23 GB RAM; float16 is for a GPU")
+    ap.add_argument("--device", default="cpu", help="cpu, or cuda for the CogVideoX encoder")
     ap.add_argument("--threads", type=int, default=os.cpu_count())
     ap.add_argument("--pad-to-max", action="store_true", help="pad to 512 tokens like the pipeline (slower)")
     args = ap.parse_args()
 
-    from transformers import AutoTokenizer, UMT5EncoderModel
-
     cfg = load_config(args.config)
-    out = text_cache_path(args.out)
+    cogvideox = cfg["model"].get("family", "wan") == "cogvideox"
+    max_len = 226 if cogvideox else MAX_LEN
+    out = text_cache_path(args.out, cfg)
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(args.threads)
 
@@ -64,31 +71,42 @@ def main() -> None:
     if not todo:
         return
 
+    from transformers import AutoTokenizer, T5EncoderModel, UMT5EncoderModel
+
     model_id = cfg["model"]["id"]
     tokenizer = AutoTokenizer.from_pretrained(model_id, subfolder="tokenizer")
-    encoder = UMT5EncoderModel.from_pretrained(
+    encoder = (T5EncoderModel if cogvideox else UMT5EncoderModel).from_pretrained(
         model_id, subfolder="text_encoder", torch_dtype=getattr(torch, args.dtype), low_cpu_mem_usage=True
-    ).eval()
+    ).eval().to(args.device)
 
     def save() -> None:
-        meta = {"model": model_id, "max_len": MAX_LEN, "dtype": args.dtype, "padded": args.pad_to_max}
+        meta = {"model": model_id, "max_len": max_len, "dtype": args.dtype, "padded": cogvideox or args.pad_to_max}
         torch.save({"embeds": embeds, "meta": meta}, out)
 
     start = time.time()
     for i, prompt in enumerate(todo, 1):
-        tokens = tokenizer(
-            [prompt_clean(prompt)],
-            padding="max_length" if args.pad_to_max else False,
-            max_length=MAX_LEN,
-            truncation=True,
-            add_special_tokens=True,
-            return_attention_mask=True,
-            return_tensors="pt",
-        )
-        n = int(tokens.attention_mask.sum())
-        with torch.inference_mode():
-            hidden = encoder(tokens.input_ids, tokens.attention_mask).last_hidden_state
-        embeds[prompt] = hidden[0, :n].float().contiguous()
+        if cogvideox:  # as CogVideoXPipeline._get_t5_prompt_embeds: padded to 226, no attention mask, no cleaning
+            ids = tokenizer([prompt], padding="max_length", max_length=max_len, truncation=True,
+                            add_special_tokens=True, return_tensors="pt").input_ids
+            with torch.inference_mode():
+                hidden = encoder(ids.to(args.device))[0]
+            if not torch.isfinite(hidden).all():
+                raise RuntimeError(f"non-finite text features for {prompt!r}; try --dtype float32")
+            embeds[prompt] = hidden[0].to("cpu", torch.float16).contiguous()
+        else:
+            tokens = tokenizer(
+                [prompt_clean(prompt)],
+                padding="max_length" if args.pad_to_max else False,
+                max_length=MAX_LEN,
+                truncation=True,
+                add_special_tokens=True,
+                return_attention_mask=True,
+                return_tensors="pt",
+            )
+            n = int(tokens.attention_mask.sum())
+            with torch.inference_mode():
+                hidden = encoder(tokens.input_ids, tokens.attention_mask).last_hidden_state
+            embeds[prompt] = hidden[0, :n].float().contiguous()
         if i % 20 == 0 or i == len(todo):
             save()
             rate = (time.time() - start) / i

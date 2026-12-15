@@ -1,0 +1,7 @@
+# CogVideoX-2B at its default 50 steps: benchmark and quality reference for cogx.yaml's 25.
+base: cogx.yaml
+name: cogx_s50
+variant: cogx2b_s50
+
+generation:
+  num_inference_steps: 50

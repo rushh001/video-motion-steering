@@ -1,0 +1,8 @@
+# CogVideoX-2B with the VBench test sets (prompts/build_free_prompts.py). Used so far only to encode their prompts.
+base: cogx.yaml
+name: cogx_free
+
+attributes:
+  speed: {pairs: prompts/pairs_speed.json, eval: prompts/eval_speed_free.json}
+  pan:
+    eval: prompts/eval_pan_free.json

@@ -17,7 +17,7 @@ from .sweep import build_conditions
 BUDGET_CONFIGS = ["configs/screening.yaml", "configs/confirm.yaml", "configs/shared_vector.yaml"]
 
 
-def save_sample(frames, fps: int) -> None:
+def save_sample(frames, fps: int, name: str) -> None:
     """Write the benchmark video and a strip of first / middle / last frames, for a visual sanity check."""
     import numpy as np
     from diffusers.utils import export_to_video
@@ -25,12 +25,12 @@ def save_sample(frames, fps: int) -> None:
 
     out = output_root() / "bench"
     out.mkdir(parents=True, exist_ok=True)
-    export_to_video([f / 255.0 for f in frames], str(out / "sample.mp4"), fps=fps)
+    export_to_video([f / 255.0 for f in frames], str(out / f"sample_{name}.mp4"), fps=fps)
     picks = [frames[0], frames[len(frames) // 2], frames[-1]]
     strip = Image.fromarray(np.concatenate(picks, axis=1))
     strip.thumbnail((1500, 1500))
-    strip.save(out / "sample_frames.png")
-    print(f"  saved {out / 'sample.mp4'} and sample_frames.png")
+    strip.save(out / f"sample_frames_{name}.png")
+    print(f"  saved {out / f'sample_{name}.mp4'} and sample_frames_{name}.png")
 
 
 def main() -> None:
@@ -56,7 +56,7 @@ def main() -> None:
     print(f"\n{g['width']}x{g['height']}, {g['num_frames']} frames, {g['num_inference_steps']} steps, "
           f"guidance {g['guidance_scale']}  ->  frames {frames.shape}")
     print(f"  pixel mean {frames.mean():.1f}  std {frames.std():.1f}  (all-black or flat output would show ~0 std)")
-    save_sample(frames, g["fps"])
+    save_sample(frames, g["fps"], cfg["name"])
     print(f"  without decode: {t_latent:6.1f} s   with decode: {t_full:6.1f} s   peak GPU memory: {peak:.1f} GB")
 
     print("\nprojected GPU-hours (videos x measured time; metrics not included):")

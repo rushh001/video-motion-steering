@@ -18,6 +18,6 @@ def load_runtime(cfg: dict, args):
     """Returns (pipe, controller, text cache, negative-prompt embedding)."""
     pipe = load_pipeline(cfg, args.device)
     ctrl = SteeringController(pipe.transformer).attach()
-    cache = TextCache(text_cache_path(args.text_cache), pipe._execution_device, pipe.transformer.dtype)
+    cache = TextCache(text_cache_path(args.text_cache, cfg), pipe._execution_device, pipe.transformer.dtype)
     neg = cache.get(cfg["negative_prompt"])
     return pipe, ctrl, cache, neg

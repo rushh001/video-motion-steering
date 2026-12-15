@@ -1,11 +1,13 @@
-"""Hooks that read or edit the output of every Wan transformer block during generation.
+"""Hooks that read or edit the output of every transformer block during generation (Wan or CogVideoX).
 
 How the controller knows where it is:
 * WanPipeline calls the transformer twice per denoising step: first with the prompt (cond), then with the
   negative prompt (uncond). A pre-hook on the transformer compares `encoder_hidden_states` with the prompt
   embedding passed to this generation; every cond pass starts a new step.
-* A forward hook on each block sees that block's output, shape (1, tokens, 1536), with tokens ordered frame by
-  frame. Depending on the mode it records a mean, samples projections, or returns an edited tensor.
+* CogVideoXPipeline calls it once per step with both passes in one batch: row 0 is the negative prompt (uncond),
+  row 1 the prompt (cond). Every call starts a new step. Its blocks return (video tokens, text tokens).
+* A forward hook on each block sees that block's video tokens, shape (batch, tokens, dim), with tokens ordered
+  frame by frame. Depending on the mode it records a mean, samples projections, or returns an edited tensor.
 """
 from __future__ import annotations
 
@@ -21,7 +23,10 @@ class SteeringController:
 
     def __init__(self, transformer):
         self.transformer = transformer
-        self.num_layers = len(transformer.blocks)
+        # CogVideoX names its blocks transformer_blocks and batches the two guidance passes (see the module docstring)
+        self.batched = hasattr(transformer, "transformer_blocks")
+        self.blocks = transformer.transformer_blocks if self.batched else transformer.blocks
+        self.num_layers = len(self.blocks)
         self.dim = transformer.config.num_attention_heads * transformer.config.attention_head_dim
         self.device = next(transformer.parameters()).device
         self._handles: list = []
@@ -38,7 +43,7 @@ class SteeringController:
     def attach(self) -> "SteeringController":
         if not self._handles:
             self._handles.append(self.transformer.register_forward_pre_hook(self._pre_hook, with_kwargs=True))
-            for i, block in enumerate(self.transformer.blocks):
+            for i, block in enumerate(self.blocks):
                 self._handles.append(block.register_forward_hook(self._block_hook(i)))
         return self
 
@@ -115,6 +120,10 @@ class SteeringController:
     def _pre_hook(self, module, args, kwargs):
         if self.mode == "off":
             return None
+        if self.batched:
+            self.branch = "both"
+            self.step += 1
+            return None
         ehs = kwargs.get("encoder_hidden_states")
         if ehs is None and len(args) >= 3:
             ehs = args[2]
@@ -128,24 +137,38 @@ class SteeringController:
             if self.mode == "off" or not 0 <= self.step < self.num_steps:
                 return None
             h = output[0] if isinstance(output, tuple) else output
+            rows = self._rows(h)  # which batch row holds which pass
             new = None
             if self.mode == "collect":
-                if self.branch == "cond":
-                    self.record[self.step, layer] = h.float().mean(dim=1)[0]
+                if "cond" in rows:
+                    self.record[self.step, layer] = h[rows["cond"]].float().mean(dim=0)
             elif self.mode == "calibrate":
-                if self.branch == "cond":
-                    self._sample(h, layer)
+                if "cond" in rows:
+                    self._sample(h[rows["cond"]], layer)
             elif self.mode == "steer":
-                if self.branch in self.branches and self.step in self.steps and layer in self.layers:
-                    new = self._edit(h, layer)
+                chosen = [r for b, r in rows.items() if b in self.branches]
+                if chosen and self.step in self.steps and layer in self.layers:
+                    if len(chosen) == h.shape[0]:
+                        new = self._edit(h, layer)
+                    else:
+                        new = h.clone()
+                        new[chosen] = self._edit(h[chosen], layer)
             if new is None:
                 return None
             return (new,) + tuple(output[1:]) if isinstance(output, tuple) else new
 
         return hook
 
+    def _rows(self, h: torch.Tensor) -> dict[str, int]:
+        if not self.batched:
+            return {self.branch: 0}
+        if h.shape[0] != 2:
+            raise RuntimeError(f"expected a batch of 2 (uncond, cond), got {h.shape[0]}: is guidance off?")
+        return {"uncond": 0, "cond": 1}
+
     def _sample(self, h: torch.Tensor, layer: int) -> None:
-        p = h[0].float() @ self.unit[self.step, layer]  # (tokens,)
+        """h: one pass's tokens, (tokens, dim)."""
+        p = h.float() @ self.unit[self.step, layer]  # (tokens,)
         k = self.samples.shape[-1]
         if p.shape[0] < k:
             raise ValueError(f"only {p.shape[0]} tokens per block, fewer than tokens_per_site={k}")

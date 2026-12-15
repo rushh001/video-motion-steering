@@ -1,0 +1,7 @@
+# CogVideoX-2B with 25 frames (7 latent frames) instead of 49: about 2.5x faster, if the videos still look right.
+base: cogx.yaml
+name: cogx_f25
+variant: cogx2b_f25
+
+generation:
+  num_frames: 25

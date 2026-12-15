@@ -55,9 +55,12 @@ def output_root() -> Path:
     return Path(os.environ.get("VMS_OUTPUT", str(PROJECT_ROOT / "results")))
 
 
-def text_cache_path(override: str | None = None) -> Path:
+def text_cache_path(override: str | None = None, cfg: dict | None = None) -> Path:
+    """`text_cache_file` in a config names a cache of its own under <output>/cache (another model's text encoder)."""
     if override:
         return Path(override)
+    if cfg and cfg.get("text_cache_file"):
+        return output_root() / "cache" / cfg["text_cache_file"]
     return Path(os.environ.get("VMS_TEXT_CACHE", str(PROJECT_ROOT / "cache" / "text_embeds.pt")))
 
 
@@ -108,9 +111,13 @@ def split_pairs(pairs: list[dict], heldout_fraction: float, seed: int = 0) -> tu
 
 
 def all_prompts(cfg: dict) -> list[str]:
-    """Every prompt any experiment can use, for encoding once on the laptop."""
+    """Every prompt any experiment can use, for encoding once. `encode_attributes` in a config limits it to those
+    attributes (a CogVideoX entry is 226 padded tokens, about 2 MB, so its cache holds only what it runs)."""
     prompts: list[str] = [cfg["negative_prompt"]]
+    wanted = cfg.get("encode_attributes")
     for attr, a in cfg["attributes"].items():
+        if wanted and attr not in wanted:
+            continue
         for pair in load_pairs(cfg, attr) if "pairs" in a else []:
             prompts += [pair["pos"], pair["neg"]]
         prompts += [r["prompt"] for r in (load_record(cfg, attr) if "record" in a else [])]

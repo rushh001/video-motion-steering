@@ -1,0 +1,31 @@
+# A second model family (Dec 2026): CogVideoX-2B, to test whether the findings depend on Wan's design. It differs in
+# the ways that matter here: text and video tokens share one attention (Wan reads text by cross-attention), a T5
+# text encoder, DDIM sampling, and both guidance passes in one batch. It fits a Kaggle T4 in fp16.
+# Generation is CogVideoX-2B's own: 480 x 720, 49 frames at 8 fps, guidance 6, empty negative prompt. 25 steps
+# instead of its default 50 to halve the time (cogx_s50.yaml benchmarks 50; cogx_f25.yaml 25 frames).
+# Vectors, ranges and activations are kept apart by `variant`; prompts are encoded by its own T5 into
+# cache/text_embeds_cogx2b.pt (steer.text_cache on a GPU).
+base: default.yaml
+name: cogx
+variant: cogx2b
+
+model:
+  family: cogvideox
+  id: THUDM/CogVideoX-2b
+  transformer_dtype: float16   # the 2B was trained in fp16
+  vae_dtype: float16
+  flow_shift: null             # Wan only
+
+text_cache_file: text_embeds_cogx2b.pt
+encode_attributes: [speed, pan]   # each cached prompt is 226 padded tokens (about 2 MB): only what is run
+
+generation:
+  height: 480
+  width: 720
+  num_frames: 49               # 13 latent frames, 6 s at 8 fps
+  num_inference_steps: 25
+  guidance_scale: 6.0
+  fps: 8
+  vae_tiling: true
+
+negative_prompt: ""            # CogVideoX's default

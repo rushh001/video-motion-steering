@@ -1,4 +1,4 @@
-"""Load the Wan video pipeline for GPU work, run one generation, and serve cached text embeddings."""
+"""Load the video pipeline (Wan or CogVideoX) for GPU work, run one generation, and serve cached text embeddings."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,11 +9,31 @@ import torch
 GEN_KEYS = ("height", "width", "num_frames", "num_inference_steps", "guidance_scale")
 
 
+def _cogvideox_pipeline(m: dict):
+    """CogVideoX without its T5 text encoder. `model.family: cogvideox` in the config selects it."""
+    from diffusers import AutoencoderKLCogVideoX, CogVideoXDDIMScheduler, CogVideoXPipeline, CogVideoXTransformer3DModel
+
+    transformer = CogVideoXTransformer3DModel.from_pretrained(
+        m["id"], subfolder="transformer", torch_dtype=getattr(torch, m["transformer_dtype"])
+    )
+    vae = AutoencoderKLCogVideoX.from_pretrained(m["id"], subfolder="vae", torch_dtype=getattr(torch, m["vae_dtype"]))
+    scheduler = CogVideoXDDIMScheduler.from_pretrained(m["id"], subfolder="scheduler")
+    return CogVideoXPipeline(tokenizer=None, text_encoder=None, vae=vae, transformer=transformer, scheduler=scheduler)
+
+
 def load_pipeline(cfg: dict, device: str = "cuda"):
-    """Wan 2.1 pipeline without its 22.7 GB text encoder: prompts arrive as cached embeddings instead."""
+    """The pipeline without its text encoder (Wan's is 22.7 GB): prompts arrive as cached embeddings instead."""
+    m = cfg["model"]
+    if m.get("family", "wan") == "cogvideox":
+        pipe = _cogvideox_pipeline(m)
+        pipe.to(device)
+        pipe.set_progress_bar_config(disable=True)
+        if cfg["generation"].get("vae_tiling"):
+            pipe.vae.enable_tiling()
+            pipe.vae.enable_slicing()
+        return pipe
     from diffusers import AutoencoderKLWan, UniPCMultistepScheduler, WanPipeline, WanTransformer3DModel
 
-    m = cfg["model"]
     transformer = WanTransformer3DModel.from_pretrained(
         m["id"], subfolder="transformer", torch_dtype=getattr(torch, m["transformer_dtype"])
     )
@@ -70,7 +90,9 @@ class TextCache:
     """Text embeddings computed once on the laptop by steer.text_cache.
 
     Each entry holds only the real tokens (n, 4096). `get` zero-pads to 512 tokens, exactly as WanPipeline does
-    internally, and returns a tensor on the GPU in the transformer's dtype.
+    internally, and returns a tensor on the GPU in the transformer's dtype. A CogVideoX cache holds every prompt
+    already padded to its 226 tokens (its pipeline encodes the padding too), so nothing is added; the length comes
+    from the cache's own meta.
     """
 
     def __init__(self, path: str | Path, device, dtype: torch.dtype, max_len: int = 512):
@@ -80,7 +102,7 @@ class TextCache:
         data = torch.load(path, map_location="cpu")
         self.embeds: dict[str, torch.Tensor] = data["embeds"]
         self.meta = data.get("meta", {})
-        self.device, self.dtype, self.max_len = device, dtype, max_len
+        self.device, self.dtype, self.max_len = device, dtype, int(self.meta.get("max_len", max_len))
 
     def _row(self, prompt: str) -> torch.Tensor:
         try:

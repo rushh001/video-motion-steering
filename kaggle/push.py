@@ -197,6 +197,20 @@ STAGES = {
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/long81_pan.yaml"],
         ["-m", "steer.analyze", "--config", "configs/long81_speed.yaml"],
     ]},
+    # Second model family, CogVideoX-2B (Dec 2026). First run: encode its prompts with its own T5 on the GPU (fp16, as
+    # its pipeline does), then seconds per video at three settings, then four recordings to check the hooks. Needs no
+    # earlier outputs.
+    "cogx-start": {"gpu": True, "sources": [], "commands": [
+        ["-m", "steer.text_cache", "--config", "configs/cogx.yaml", "--out", "{OUT}/cache/text_embeds_cogx2b.pt",
+         "--device", "cuda", "--dtype", "float16"],
+        ["-m", "steer.text_cache", "--config", "configs/cogx_free.yaml", "--out", "{OUT}/cache/text_embeds_cogx2b.pt",
+         "--device", "cuda", "--dtype", "float16"],
+        ["-m", "pytest", "-q", "-p", "no:cacheprovider"],
+        ["-m", "steer.bench", "--config", "configs/cogx_f25.yaml"],
+        ["ALL_GPUS", "-m", "steer.collect", "--config", "configs/cogx_f25.yaml", "--limit", "1"],
+        ["-m", "steer.bench", "--config", "configs/cogx.yaml"],
+        ["-m", "steer.bench", "--config", "configs/cogx_s50.yaml"],
+    ]},
 }
 
 
