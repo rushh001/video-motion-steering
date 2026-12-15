@@ -1,4 +1,6 @@
-# CogVideoX-2B with 25 frames (7 latent frames) instead of 49: about 2.5x faster, if the videos still look right.
+# CogVideoX-2B, the setting used for its experiments: 25 frames (7 latent frames, 3 s at 8 fps) and 25 steps.
+# T4 benchmark, 15 Dec 2026: 3.3 min per video here, 8.7 min at 49 frames, 16.8 min at 49 frames and 50 steps; the
+# 25-frame sample is as coherent as the 49-frame one. Recordings, vectors and ranges are under variant cogx2b_f25.
 base: cogx.yaml
 name: cogx_f25
 variant: cogx2b_f25

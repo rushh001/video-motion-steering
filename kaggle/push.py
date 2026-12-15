@@ -59,6 +59,13 @@ VBENCH_ENV = [
      "--out", "{OUT}/vbench/warmup.csv", "--limit", "1"],
 ]
 
+COGX_TEXT = [
+    ["-m", "steer.text_cache", "--config", "configs/cogx.yaml", "--out", "{OUT}/cache/text_embeds_cogx2b.pt",
+     "--device", "cuda", "--dtype", "float16"],
+    ["-m", "steer.text_cache", "--config", "configs/cogx_free.yaml", "--out", "{OUT}/cache/text_embeds_cogx2b.pt",
+     "--device", "cuda", "--dtype", "float16"],
+]
+
 STAGES = {
     "encode": {"gpu": False, "sources": [], "commands": [
         ["-m", "steer.text_cache", "--config", "configs/default.yaml", "--out", "{OUT}/cache/text_embeds.pt"],
@@ -200,16 +207,24 @@ STAGES = {
     # Second model family, CogVideoX-2B (Dec 2026). First run: encode its prompts with its own T5 on the GPU (fp16, as
     # its pipeline does), then seconds per video at three settings, then four recordings to check the hooks. Needs no
     # earlier outputs.
-    "cogx-start": {"gpu": True, "sources": [], "commands": [
-        ["-m", "steer.text_cache", "--config", "configs/cogx.yaml", "--out", "{OUT}/cache/text_embeds_cogx2b.pt",
-         "--device", "cuda", "--dtype", "float16"],
-        ["-m", "steer.text_cache", "--config", "configs/cogx_free.yaml", "--out", "{OUT}/cache/text_embeds_cogx2b.pt",
-         "--device", "cuda", "--dtype", "float16"],
+    "cogx-start": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
         ["-m", "pytest", "-q", "-p", "no:cacheprovider"],
         ["-m", "steer.bench", "--config", "configs/cogx_f25.yaml"],
         ["ALL_GPUS", "-m", "steer.collect", "--config", "configs/cogx_f25.yaml", "--limit", "1"],
         ["-m", "steer.bench", "--config", "configs/cogx.yaml"],
         ["-m", "steer.bench", "--config", "configs/cogx_s50.yaml"],
+    ]},
+    # CogVideoX stages start with COGX_TEXT: it encodes the prompts only if the kernel was not given the cache
+    # (it is 780 MB, so it is not copied to other accounts; encoding takes about 5 min on a T4).
+    # Record the speed pairs (pass --source cogx-start for its cache; --split 0/2 and 1/2 for two kernels).
+    "cogx-collect": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["ALL_GPUS", "-m", "steer.collect", "--config", "configs/cogx_f25.yaml"],
+    ]},
+    # Build the speed vector from every recording (pass the collect kernels as --source), then the dose test.
+    "cogx-vec": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["-m", "steer.vectors", "--config", "configs/cogx_f25.yaml"],
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_dose.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/cogx_dose.yaml"],
     ]},
 }
 

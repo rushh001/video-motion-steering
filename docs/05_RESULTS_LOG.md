@@ -10,6 +10,31 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 15 Dec 2026: a second model family, CogVideoX-2B: port and T4 benchmark (kernel `vms-cogx-start`, account 1)
+
+- **Why:** the paper's first limitation is "one model family". CogVideoX-2B differs from Wan where it matters here:
+  - text and video tokens share one attention (Wan reads the text by cross-attention);
+  - a T5 text encoder;
+  - DDIM sampling;
+  - both guidance passes in one batch.
+- **Port:**
+  - `model.family: cogvideox` selects it (`configs/cogx*.yaml`).
+  - The hooks handle the batched passes: row 0 is the negative prompt, row 1 the prompt.
+  - `steer.text_cache` encodes with its T5 on the GPU in fp16, 226 padded tokens per prompt, as its pipeline does: 421 prompts at 0.3 s each.
+  - 38 tests pass, on the laptop and on Kaggle.
+- **Benchmark (T4, fp16, 480 × 720, guidance 6, VAE tiling):**
+
+  | Setting | Without decode | With decode | Peak memory |
+  |---|---|---|---|
+  | 25 frames, 25 steps | 180 s | 200 s | 7.6 GB |
+  | 49 frames, 25 steps | 485 s | 523 s | 7.7 GB |
+  | 49 frames, 50 steps (its default) | 971 s | 1,009 s | 7.7 GB |
+
+- **Samples** (`results/kaggle/cogx-start/vms_out/bench/sample_frames_*.png`, the fox prompt): all three are coherent. 25 steps look slightly brighter and softer than 50.
+- **Hook check:** 4 recordings (`collect --limit 1`, 25 frames) ran with the expected 25 steps each, 164–181 s per run.
+- **Decision:** the CogVideoX experiments use 25 frames and 25 steps (`configs/cogx_f25.yaml`, 3 s of video at 8 fps). 49 frames would cost about 2.6× more.
+- **Next:** record the 60 speed pairs × 2 seeds (`cogx-collect-a/-b`), build the vector and run a dose test (`cogx-vec`), then the block × step screening and the steering-vs-prompt test.
+
 ## 14 Dec 2026: 81 frames (Wan's native 5 s): the 17-frame vectors still steer speed and pan (K3 main, Kaggle T4, 138 videos)
 
 - **Where:** `long81` on Kaggle, kernels `long81-a/-b` (account 3) and `long81-c` (account 4), about 25 min per video with scoring. `long81-a` hit the 10 h budget with 5 pan videos left (scenes 08 and 09); `long81-d` finished them on 15 Dec.

@@ -1,0 +1,15 @@
+# CogVideoX-2B dose test: what do the strengths do on this model? Two prompts, blocks 15-19 on steps 10-30% and on
+# all steps, five strengths, and the prompt edits for scale. Sets the alphas for its screening.
+# 2 x (1 + 2 places x 5 alphas + 2) = 26 videos, about 50 min on T4 x2.
+base: cogx_f25.yaml
+name: cogx_dose
+
+sweep:
+  n_prompts: 2
+  seeds: [0]
+  methods: [add]
+  alphas: [-1.0, -0.5, 0.5, 1.0, 2.0]
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 1.0]}
+  baselines: [prompt_pos, prompt_neg]
