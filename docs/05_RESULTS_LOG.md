@@ -10,9 +10,9 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
-## 14 Dec 2026: 81 frames (Wan's native 5 s): the 17-frame vectors still steer speed and pan (K3 main, Kaggle T4, 133 videos)
+## 14 Dec 2026: 81 frames (Wan's native 5 s): the 17-frame vectors still steer speed and pan (K3 main, Kaggle T4, 138 videos)
 
-- **Where:** `long81` on Kaggle, kernels `long81-a/-b` (account 3) and `long81-c` (account 4), about 25 min per video with scoring. `long81-a` hit the 10 h budget with 5 pan videos left (scenes 08 and 09); `long81-d` finishes them.
+- **Where:** `long81` on Kaggle, kernels `long81-a/-b` (account 3) and `long81-c` (account 4), about 25 min per video with scoring. `long81-a` hit the 10 h budget with 5 pan videos left (scenes 08 and 09); `long81-d` finished them on 15 Dec.
 - **Design:**
   - The 17-frame vectors (`vectors_speed.pt`, `vectors_pan_reg.pt`), with `vectors_any_length`.
   - Blocks 15–19 on steps 10–30%, seed 0.
@@ -35,10 +35,10 @@ Metric reminder:
 
 - **At "very fast"'s own speed (H3), steps 10–30%:** ΔLPIPS −0.181 [−0.330, −0.081], ΔDINO +0.278 [+0.156, +0.400], Δwarp_err −0.001, ΔCLIP −0.73 [−3.37, +0.82]. Only 5 prompts reached a matchable speed, so this is supportive but small. "Very slowly" gave nothing to match.
 
-**Pan (`long81_pan`, 65 of 70 videos):** with the regression vector, +α pans further than −α.
-- At α 0.5: in 10 of 10 scenes, median difference +0.15, all intact, DINO 0.86.
-- At α 1: in 9 of 9, median +0.51, 89% / 100% intact, DINO 0.72.
-- The prompt edits "pans quickly to the left / right" moved the camera the intended way in 6 of 8 and 5 of 8 videos.
+**Pan (`long81_pan`, 70 of 70 videos):** with the regression vector, +α pans further than −α.
+- At α 0.5: in 10 of 10 scenes (p = 0.002), median difference +0.15, all intact, DINO 0.86.
+- At α 1: in 10 of 10, median +0.43, 90% / 100% intact, DINO 0.72–0.75.
+- The prompt edits "pans quickly to the left / right" moved the camera the intended way in 7 of 10 and 5 of 10 videos.
 
 **What this shows:**
 - **The knobs work at Wan's native length without new recordings.** Vectors recorded on 17-frame clips (1 s) steer 81-frame clips (5 s).
