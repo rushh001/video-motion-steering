@@ -10,6 +10,41 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 16 Dec 2026: CogVideoX-2B speed vector and dose test: it steers, at about half Wan's strengths (kernels `vms-cogx-collect-a/-b`, `vms-cogx-vec`, account 1)
+
+- **Recording:** 240 runs (60 speed pairs × 2 seeds × fast and slow), 25 frames × 25 steps, 176–192 s per run, all finite. Two kernels of about 3 h each.
+- **Vector** (`vectors_speed_cogx2b_f25.pt`, 25 steps × 30 blocks × 1,920 dims; 48 training and 12 held-out pairs):
+  - Held-out pair accuracy: mean 0.86 over all sites, lowest 0.67. With 12 pairs one pair is 0.08.
+  - At step 0 it is 1.00 in 12 of the first 14 blocks and 0.83–0.92 in blocks 14–29.
+  - Consistency is highest at step 0 in blocks 0–9 (0.71–0.83; best site step 0, block 1) and about 0.4 in blocks 15–29. So the direction is easiest to read early and shallow, as on Wan.
+- **Dose test** (`configs/cogx_dose.yaml`, 26 videos, 2 prompts, seed 0, blocks 15–19, plain addition). Motion per video, fox / wolf prompt:
+
+  | Condition | Motion | DINO to unsteered | Note |
+  |---|---|---|---|
+  | unsteered | 2.50 / 3.37 | | |
+  | steps 10–30%, α −1 | 0.13 / 0.13 | 0.40 / 0.51 | nearly frozen |
+  | steps 10–30%, α −0.5 | 0.45 / 0.37 | 0.70 / 0.46 | wider shot, animal almost still |
+  | steps 10–30%, α +0.5 | 2.59 / 5.76 | 0.82 / 0.73 | clean |
+  | steps 10–30%, α +1 | 6.06 / 4.66 | 0.66 / 0.56 | motion blur, blue tint |
+  | steps 10–30%, α +2 | 4.34 / 17.8 | 0.12 / 0.02 | destroyed |
+  | all steps, α −0.5 | 0.09 / 0.04 | 0.20 / 0.55 | frozen |
+  | all steps, α +0.5 | 2.75 / 5.99 | 0.60 / 0.56 | blur, warp error 4–5× the unsteered video's |
+  | all steps, α +1 and +2 | 26–38 | 0.02–0.04 | destroyed |
+  | "very fast" edit | 2.57 / 7.60 | 0.84 / 0.74 | |
+  | "very slowly" edit | 0.95 / 1.83 | 0.78 / 0.79 | |
+
+- **Looked at the videos** (frame strips of both prompts): the unsteered and prompt-edit clips are coherent. −0.5 gives a wider, calmer shot; +0.5 on steps 10–30% keeps the scene; +1 there and +0.5 on all steps smear.
+- **What this shows:**
+  - The speed vector steers a second model family in both directions, and the early steps are enough, as on Wan.
+  - CogVideoX-2B is about twice as sensitive per α: its clean range ends near +0.5 on steps 10–30% (Wan: about +1).
+  - Its unsteered clips move a lot (2.5–3.4, against Wan's 0.4 median), so slowing down has room here. On Wan it did not.
+- **Caveats:**
+  - Two prompts and one seed: a scale check, not a result.
+  - Both unsteered clips are tracking shots: cam_dx is 2.56 / 3.58 and motion without the camera only 0.14 / 0.32. So "motion" here is mostly the camera following the animal. Report motion_obj next to motion for this model.
+  - At α +0.5 the fox prompt barely changed (2.50 → 2.59) while the wolf prompt rose by 2.4.
+- **Decision:** the screening uses α −0.25, +0.25 and +0.5 (half of Wan's), on the same 6 block groups × 5 step windows, 8 prompts, seed 0, with the prompt edits: 744 videos (`configs/cogx_screening.yaml`).
+- **Started 12:40–12:46 IST:** `cogx-screen-a` (account 1, split 0/3), `cogx-screen-b` (account 2, 1/3), `cogx-screen-c` (account 4, 2/3), about 7 h each, and `cogx-calib` (account 1, the ranges for the cap, about 2 h). Accounts 2 and 4 read the vector from their own dataset `vms-state-cogx`.
+
 ## 15 Dec 2026: a second model family, CogVideoX-2B: port and T4 benchmark (kernel `vms-cogx-start`, account 1)
 
 - **Why:** the paper's first limitation is "one model family". CogVideoX-2B differs from Wan where it matters here:

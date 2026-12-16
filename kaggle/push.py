@@ -397,7 +397,8 @@ def main() -> None:
     ap.add_argument("--everything", action="store_true",
                     help="fetch: also download the inputs each stage re-saves (activations, text cache, calibration)")
     ap.add_argument("--account", default="1", choices=["1", *ACCOUNT_TOKENS], help="which Kaggle account to use")
-    ap.add_argument("--state", help="run: read this dataset (from upload-state) instead of the earlier stages' kernels")
+    ap.add_argument("--state", help="run: read this dataset (from upload-state) instead of the earlier stages' kernels; "
+                    "upload-state: the dataset to write (default vms-state)")
     ap.add_argument("--from", dest="state_from", action="append", default=[],
                     help="upload-state: a local vms_out folder to take files from (repeatable; later ones win)")
     ap.add_argument("--split", default="0/1", help="run: k/K, this kernel is part k of K kernels sharing one job")
@@ -419,7 +420,7 @@ def main() -> None:
     elif args.action == "upload-state":
         dest = BUILD / f"state-{args.account}"
         shutil.rmtree(dest, ignore_errors=True)
-        upload_dataset(user, "vms-state", build_state_zip(dest, [Path(p) for p in args.state_from]))
+        upload_dataset(user, args.state or "vms-state", build_state_zip(dest, [Path(p) for p in args.state_from]))
     elif args.action == "build":
         print(f"kernel folder: {build_kernel(user, args.stage, name, args.source, args.hours, args.split, args.state)}")
     elif args.action == "run":

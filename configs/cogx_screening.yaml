@@ -1,0 +1,12 @@
+# Where and when on CogVideoX-2B: the Wan screening grid (6 block groups x 5 step windows, configs/screening.yaml) at
+# three strengths, 8 prompts, seed 0, plus the "very fast" / "very slowly" prompt edits.
+# 8 x (1 + 6 x 5 x 3 + 2) = 744 videos, about 21 h on T4 x2 (three kernels of 7 h, --split k/3).
+# Strengths are half of Wan's (-0.5, 0.5, 1). Dose test, 16 Dec 2026, blocks 15-19, 2 prompts: on steps 10-30%
+# +0.5 kept the scene (DINO 0.78) and +1 smeared it (DINO 0.61); on all steps +0.5 already smeared and +1 destroyed
+# the video; -0.5 removed 80-90% of the motion.
+base: cogx_f25.yaml
+name: cogx_screening
+
+sweep:
+  alphas: [-0.25, 0.25, 0.5]
+  baselines: [prompt_pos, prompt_neg]
