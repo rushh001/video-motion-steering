@@ -2,7 +2,7 @@
 % First full draft, 15 Dec 2026. Target: ICML 2027 (abstract 14 Jan, paper 22 Jan 2027; 8 pages + appendix).
 % Every number here comes from paper/numbers.json (python paper/make_figures.py) or docs/05_RESULTS_LOG.md.
 % TODO before submission: switch to the ICML 2027 style file; (refs.bib checked against arXiv on 16 Dec 2026);
-% add the teaser figure (video frames); add the AI-disclosure statement ICML requires.
+% add the AI-disclosure statement ICML requires. Teaser: python paper/make_teaser.py.
 \documentclass[10pt,twocolumn]{article}
 \usepackage[margin=0.75in]{geometry}
 \usepackage[T1]{fontenc}
@@ -40,6 +40,19 @@ with total motion held fixed, sets the pan direction in 38--40 of 40 held-out ca
 camera words. Vectors recorded on one-second clips steer five-second clips unchanged.
 \end{abstract}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_teaser.pdf}
+\caption{Two examples, each chosen to sit near the average effect. (a) Wan2.1-1.3B, ``an ice skater gliding across
+a frozen pond''. The steered video (blocks 15--19, steps 10--30\%, $\alpha=0.5$) comes close to the speed of the
+``very fast'' prompt edit and stays closer to the unsteered video (LPIPS 0.23 against 0.35). Motion is in \% of
+frame width per frame. (b) The pan vector, regressed on the pan the model itself produced, at $\alpha=-1$ and $+1$
+on a held-out scene. The third column shows the dashed pixel row at each of the 17 frames, with time running
+down, so a pan appears as slanted streaks. This pair's difference in pan (0.67) is the median of the 40 test
+pairs. Steering here also shifts the colours.}
+\label{fig:teaser}
+\end{figure*}
+
 \section{Introduction}
 
 Open text-to-video models now produce coherent five-second clips, but the user's control over \emph{how things
@@ -54,7 +67,8 @@ is now common~\citep{shift2026,casteer2025,equisteer2026,act2025}. For video it 
 concept erasure~\citep{lalqr2026,mute2026,erasesae2026}, and continuous control of motion with plain steering
 vectors has not been characterised.
 
-We ask three questions about steering motion in a video diffusion transformer (DiT).
+We ask three questions about steering motion in a video diffusion transformer (DiT);
+Figure~\ref{fig:teaser} shows two examples of what the vectors do.
 
 \textbf{Where and when?} We map which blocks and which denoising steps change speed when a speed vector is added
 (Section~\ref{sec:where}). Speed is set in steps 0--5 of 20. The direction is most readable in blocks 3--9 at step

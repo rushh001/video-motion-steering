@@ -226,6 +226,21 @@ STAGES = {
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_dose.yaml"],
         ["-m", "steer.analyze", "--config", "configs/cogx_dose.yaml"],
     ]},
+    # Where and when on CogVideoX: the screening grid (--split k/K over kernels; other accounts need --state with
+    # the vector from cogx-vec).
+    "cogx-screen": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_screening.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/cogx_screening.yaml"],
+    ]},
+    # Natural ranges of the speed projection, for the cap (40 unsteered runs on one GPU, about 2 h).
+    "cogx-calib": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["-m", "steer.calibrate", "--config", "configs/cogx_f25.yaml"],
+    ]},
+    # Steering vs rewording the prompt, and add vs cap, on held-out prompts (needs the vector and the ranges).
+    "cogx-confirm": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_confirm.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/cogx_confirm.yaml"],
+    ]},
 }
 
 

@@ -12,3 +12,4 @@ results/*
 results/combined/*
 !results/combined/vms_out/
 results/combined/vms_out/**/videos/
+!paper/teaser_src/*.mp4
