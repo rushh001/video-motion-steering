@@ -68,3 +68,33 @@ The numbers follow the novelty brief: 1 speed knob vs rewording, 2 layer × step
 - Check OpenReview for ICLR 2027 submissions on video steering (decisions 16 Dec 2026).
 - Watch for a v2 of Kneifl et al. (2610.03154).
 - Read in full: Kneifl et al., THAW, TokenDial, Li et al., Verdini et al.
+
+## Addendum, 16 Dec 2026: references verified, ICLR 2027 submissions checked
+
+**References.** All 20 arXiv ids from this check resolve to real papers. Titles and authors in `paper/refs.bib` now
+come from the arXiv API. What the draft says about each paper was checked against its abstract, and for Kneifl et
+al., SHIFT, LA-LQR, TokenDial and THAW against the full text. Three statements were wrong or unsupported and were
+changed in `paper/main.tex`:
+
+- SHIFT does not say that early steps matter most. It says one vector computed at the first denoising step does as
+  well as per-step vectors (Flux).
+- KANSteer is about curved concept trajectories, not about out-of-distribution artifacts.
+- TokenDial's training cost is not stated in the paper; "a short training run" was removed.
+
+Confirmed from the full text: Kneifl et al. use image-to-video models (Wan 2.1 14B, CogVideoX-1.5, Open-Sora 2.0),
+flip a rolling ball's direction in 31-45% of cases with one direction per token, and state that pooled directions
+do not steer. LA-LQR uses Wan2.1-14B and HunyuanVideo-1.5 for safety and for the colour red.
+
+**ICLR 2027 submissions** (OpenReview search API, 8 queries, 465 submissions returned, read by title and abstract).
+None scoops the claims. One must be discussed and is now cited:
+
+- *What Controls Motion in Video Diffusion Models? A Mechanistic Study* (anonymous, forum id `qNlTOjapWX`). One
+  shared vector at every position does not rotate a ball's trajectory; a vector that varies across positions does;
+  the control runs through a few conditioning-related attention heads; "the same pattern holds on the pretrained
+  Wan2.1-1.3B". This agrees with Kneifl et al. and is about the direction of one object. Our pooled vectors steer
+  clip-wide attributes (speed, amount of motion, camera pan). The paper now states this difference.
+
+Related but not cited: *TunerDiT* (`Eskm0qNTFW`, a turning point in denoising where the prompt's effect moves from
+layout to detail), *Steering Physics in Video World Models* (`7RvZXo8a2W`, V-JEPA 2, not a diffusion model),
+*Steering Video Diffusion Transformers with Massive Activations* (`p0Bgmabr6m`, the STAS paper already cited) and
+Kneifl et al. (`K2bz5SudPr`, already cited).

@@ -125,8 +125,12 @@ effective separate across depth~\citep{reins2026,esmati2026}; our map agrees wit
 vector can be \emph{applied}. Closest
 to our pan result, \citet{kneifl2026} fit probes to simulator labels of object speed and direction in
 image-to-video models and flip a rolling ball's direction in 31--45\% of cases; they report that a single pooled
-vector does not steer and use one direction per token. We steer camera pan in text-to-video with one pooled
-vector, learned from the model's own outputs, and show why the prompt-contrast vector fails.
+vector does not steer and use one direction per token. A concurrent anonymous submission reports the same for
+a ball's launch angle, on a model trained on synthetic videos and on Wan2.1-1.3B~\citep{anon2027motion}. Both
+concern the direction of one object, which differs from position to position. Speed, amount of motion and camera
+pan are properties of the whole clip, and for them we find that one pooled vector is enough: we steer camera pan
+in text-to-video with a single vector learned from the model's own outputs, and show why the prompt-contrast
+vector fails.
 \citet{verdini2026tts} find that for a speaking-rate axis in speech synthesis clamping stays stable where addition
 breaks at the slow extreme, and that rate is readable at all depths but steerable only at mid depth; both match
 our results in another modality.
@@ -137,7 +141,7 @@ adapters~\citep{gandikota2024}. THAW and MotionCFG raise the amount of motion by
 steps~\citep{thaw2026,motioncfg2026}. Motion-transfer
 methods need a reference video~\citep{ditflow2025}, and training-free camera control needs a camera path or guide
 video. Our vectors need no training and no reference: only a sign and a strength.
-\todo{check OpenReview for ICLR 2027 submissions; compare with TokenDial if its code is released}
+\todo{compare with TokenDial if its code is released}
 
 \section{Method}
 \label{sec:method}
