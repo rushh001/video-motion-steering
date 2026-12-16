@@ -10,6 +10,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{float}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
@@ -145,7 +146,8 @@ $u = v/\lVert v\rVert$ and $p = h^\top u$:
 \begin{align*}
 \text{add:}\quad & h' = h + \alpha v,\\
 \text{norm:}\quad & h' = (h + \alpha v)\,\lVert h\rVert / \lVert h + \alpha v\rVert,\\
-\text{cap:}\quad & p' = \max\bigl(p,\ \min(p + \alpha\lVert v\rVert,\ \mathit{hi})\bigr),\quad h' = h + (p'-p)\,u,
+\text{cap:}\quad & p' = \max\bigl(p,\ \min(p + \alpha\lVert v\rVert,\ \mathit{hi})\bigr),\\
+& h' = h + (p'-p)\,u,
 \end{align*}
 for $\alpha>0$, and mirrored with $\mathit{lo}$ for $\alpha<0$. The limits $\mathit{hi}_{s,l}$ and $\mathit{lo}_{s,l}$
 are the 95th and 5th percentiles of $p$ over tokens in unsteered generations of the ``fast'' and ``slow'' prompts.
@@ -382,7 +384,7 @@ place. Capping the push to the natural range does not make steering better, but 
 
 \section{Steering both guidance passes}
 \label{app:both}
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.55\textwidth]{fig_both.pdf}
 \caption{Median change in motion when only the conditional pass is steered, and when both passes are (22 prompts,
@@ -394,25 +396,121 @@ no video breaks, against 96\%.
 
 \section{Shared versus per-step vectors}
 \label{app:shared}
-\todo{table from the E4 run (616 videos): shared minus per-step at matched motion; all steps $\Delta$LPIPS $-0.042$,
-$-0.068$, $-0.050$ at $+1$, $+2$, $+4$; steps 10--30\% no difference}
+Table~\ref{tab:shared} compares one vector per block (the mean of its 20 per-step vectors) with the per-step
+vectors, each read where its own strength curve reaches the same measured motion.
+\begin{table}[H]
+\centering\small
+\input{tables/shared.tex}
+\caption{Shared minus per-step vectors at matched motion (blocks 15--19, plain addition, 22 held-out prompts
+$\times$ 2 seeds; $n$ = prompts where both reach the target). Targets are the unsteered motion plus a fixed
+amount (\% of frame width per frame) or minus a share of it. Mean and 95\% bootstrap interval over prompts; bold
+where the interval excludes 0. Lower warp and LPIPS and higher DINO favour the shared vector.}
+\label{tab:shared}
+\end{table}
 
 \section{VBench}
 \label{app:vbench}
-\todo{table from figures/confirm/vbench\_summary.md: six dimensions, steering vs prompt edit at matched speed, cap
-vs add at matched motion and at the same strength}
+We scored the confirmation videos on six VBench dimensions in its custom-input mode. Table~\ref{tab:vbprompt}
+compares steering with the prompt edit at the speed the prompt edit reached, and Table~\ref{tab:vbcap} compares the
+cap with plain addition at matched motion.
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/vbench_prompt.tex}
+\caption{Steering minus the prompt edit at the prompt's own speed, on VBench (blocks 15--19; $n$ = prompts where
+the edit moved speed the intended way and steering reaches that speed). Positive means steering scores higher.
+Imaging quality is on a 0--100 scale, the others on 0--1. Bold where the 95\% interval excludes 0.}
+\label{tab:vbprompt}
+\end{table}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/vbench_cap.tex}
+\caption{Cap minus plain addition at matched motion, on VBench. Positive means the cap scores higher.}
+\label{tab:vbcap}
+\end{table}
 
 \section{Text-embedding baseline}
 \label{app:text}
-\todo{table: text-embedding steering at $\alpha$ 1, 2, 4 on 22 prompts $\times$ 2 seeds; change in motion 0.20
-[$-0.14$, 0.50] over 132 videos}
+The text-embedding baseline adds the mean difference between the ``fast'' and ``slow'' prompt embeddings to the
+prompt embedding, at strengths 1, 2 and 4. Table~\ref{tab:text} shows that it barely changes motion: of 22
+prompts, 13 reach the unsteered motion $+0.5$, 7 reach $+1$, 5 reach $+2$ and 1 reaches $+4$, so it cannot be
+compared with activation steering over the same range.
+\begin{table}[H]
+\centering\small
+\input{tables/text.tex}
+\caption{Text-side baselines on the confirmation prompts (22 prompts $\times$ 2 seeds; three strengths for
+text-embedding steering). Mean and 95\% bootstrap interval.}
+\label{tab:text}
+\end{table}
 
 \section{Wan2.1-14B}
 \label{app:14b}
-\todo{tables from the 6 Nov 2026 results-log entry: pan per $\alpha$ and block group; speed screening by step window}
+The 14B has 40 blocks. We recorded its own activations, built its own speed and pan vectors, and repeated the 1.3B
+designs: the pan direction test with the regression vector on steps 10--30\% (Table~\ref{tab:14bpan}) and the
+speed screening grid over 8 block groups and 5 step windows (Table~\ref{tab:14bspeed}).
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llcccc}
+\toprule
+model & $\alpha$ & pairs with $+\alpha > -\alpha$ (of 40) & scenes (of 20) & median difference & intact \\
+\midrule
+14B & 0.5 & 35, 37, 34 & 17--19 & $+0.05$ to $+0.06$ & 98--100\% \\
+14B & 1 & 37, 37, 36 & 19 & $+0.13$ to $+0.18$ & 93--98\% \\
+14B & 1.5 & 38, 38, 39 & 19 & $+0.21$ to $+0.30$ & 88--98\% \\
+\midrule
+1.3B & 0.5 & 38, 39, 39 & 20 & $+0.42$ to $+0.46$ & 95--98\% \\
+1.3B & 1 & 40, 38, 40 & 20 & $+0.66$ to $+0.81$ & 78--88\% \\
+1.3B & 1.5 & 38, 40, 40 & 20 & $+0.80$ to $+0.91$ & 45--75\% \\
+\bottomrule
+\end{tabular}
+\caption{Pan direction per scene on the two model sizes, for three block groups at matching relative depth
+(blocks 5--9, 20--24, 35--39 of 40 on the 14B; 5--9, 15--19, 25--29 of 30 on the 1.3B). 20 held-out scenes
+$\times$ 2 seeds. The median difference is in camera pan, \% of frame width per frame. Ranges are over the three
+block groups.}
+\label{tab:14bpan}
+\end{table}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+steps & 14B, $\alpha=-0.5$ & 14B, $\alpha=+0.5$ & 14B, $\alpha=+1$ & 1.3B, $\alpha=+0.5$ \\
+\midrule
+0--10\% & $-0.07$ & $+0.13$ to $+0.27$ & $+0.39$ to $+0.91$ & $+0.13$ to $+0.20$ \\
+10--30\% & $-0.07$ to $-0.08$ & $+0.18$ to $+0.30$ & $+0.46$ to $+0.81$ & $+0.57$ to $+0.70$ \\
+30--60\% & $-0.04$ to $-0.06$ & $+0.08$ to $+0.10$ & $+0.16$ to $+0.42$ & $+0.09$ to $+0.16$ \\
+60--100\% & $-0.03$ to $-0.04$ & $+0.05$ to $+0.08$ & $+0.22$ to $+0.62$ & $+0.10$ to $+0.30$ \\
+all & $-0.11$ to $-0.13$ & $+1.39$ to $+3.35$ & $+1.84$ to $+6.26$ & $+1.87$ to $+4.75$ \\
+\bottomrule
+\end{tabular}
+\caption{Speed screening on the 14B: median change in motion from the unsteered video, as the range over block
+groups (8 prompts, seed 0, plain addition). The 14B's unsteered videos are calmer (median motion 0.17 against
+0.40). DINO similarity to the unsteered video stays above 0.5 in every steered video except on all steps at
+$\alpha=1$ (75--88\%).}
+\label{tab:14bspeed}
+\end{table}
 
 \section{Prompts, settings and compute}
-\todo{prompt lists; negative prompt; about 15{,}700 videos; T4 2.0 min per 17-frame video, 9.5 min at 49 frames,
-21.5 min at 81; A100 19--29 s per 17-frame video, 66 s for the 14B}
+\label{app:settings}
+\textbf{Prompts.} Template prompts have the form ``\emph{subject and action}, realistic video, natural
+lighting''. The speed vector comes from 60 contrast pairs (30 subjects in two settings), e.g.\ ``a dog sprinting
+across a grassy field'' against ``a dog walking slowly across a grassy field'', each recorded with 2 seeds. The 30
+speed test prompts use other subjects, e.g.\ ``a fox running through a snowy forest''; prompts 0--7 are used for
+screening and 8--29 for the confirmation, and the prompt edits insert ``very fast'' or ``very slowly''. The pan
+recordings are 30 scenes $\times$ 8 seeds of ``\emph{scene}, the camera pans quickly'', and the pan test uses 20
+other scenes. The VBench speed set is 20 prompts drawn with a fixed seed from VBench's subject-consistency list, after
+leaving out prompts that already state a speed or describe a still subject; the edits insert only ``very fast'' or
+``very slowly''. The VBench pan set is VBench's own 10 pan scenes (temporal-style list) plus 10 scenes drawn with a
+fixed seed from its overall-consistency list; the neutral prompt has no camera words, and the edits are VBench's
+own suffixes ``, pan left'' and ``, pan right''. All prompt files are in the code release.
+
+\textbf{Generation.} Wan2.1 at $480\times832$, 20 UniPC steps, flow shift 3, guidance 5, 16 fps, and 17 frames
+unless stated. The negative prompt is Wan's usual English one with its motion words (``static'', ``still
+picture'', ``walking backwards'') removed, so that it does not push every video toward motion. The 1.3B
+transformer runs in fp16 and the 14B in bf16.
+
+\textbf{Compute.} About 15{,}700 videos. On a Kaggle T4 a 17-frame 1.3B video takes about 2.0 minutes including
+scoring, 9.5 minutes at 49 frames and 21.5 minutes at 81 frames. On an A100 a 17-frame video takes 19--29 s on the
+1.3B and 66 s on the 14B.
 
 \end{document}
