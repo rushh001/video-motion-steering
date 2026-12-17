@@ -1,0 +1,16 @@
+# CogVideoX-2B pan dose test: what do the strengths do with the regression pan vector on this model? Two held-out
+# scenes with the direction-free prompt, blocks 15-19 on steps 10-30% and on all steps, six strengths, and the prompt
+# edits ("... to the left / right") for scale. Sets the alphas for the pan test.
+# 2 x (1 + 2 places x 6 alphas + 2) = 30 videos, about 55 min on T4 x2.
+base: cogx_pan_reg.yaml
+name: cogx_pan_dose
+
+sweep:
+  n_prompts: 2
+  seeds: [0]
+  methods: [add]
+  alphas: [-2.0, -1.0, -0.5, 0.5, 1.0, 2.0]
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 1.0]}
+  baselines: [prompt_pos, prompt_neg]

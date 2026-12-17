@@ -149,8 +149,10 @@ def main():
                 with open(f"{LOGS}/{STAGE}_cmd.log", "a", encoding="utf-8") as out:
                     code = run(cmd, env, out)
         if TIME_UP.is_set():
-            status = (f"partial: the {HOURS:g} h time budget ran out at: {' '.join(cmd)}. "
-                      f"Push it again with a new --name and --source {STAGE} to continue")
+            how = (f"Push it again with a new --name and --source {STAGE} to continue" if SPLIT[1] == 1 else
+                   "It was one of several split kernels: to continue, the new kernel must see all their results "
+                   "(fetch them, upload-state the merged CSVs, run with --state and no --split)")
+            status = f"partial: the {HOURS:g} h time budget ran out at: {' '.join(cmd)}. {how}"
             log(status)
             break
         if code != 0:

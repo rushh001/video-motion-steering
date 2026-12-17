@@ -1,0 +1,11 @@
+# CogVideoX-2B, outcome-labelled pan direction: the Wan pan study (configs/pan.yaml) on a second model family.
+# Record: 30 scenes x 8 seeds of "<scene>, the camera pans quickly" (240 runs, about 200 s each on a T4); each run is
+# labelled by the pan it shows (cam_dx >= +0.2: pans left; <= -0.2: pans right). This file builds the two-group
+# vector (vectors_pan_cogx2b_f25.pt). configs/cogx_pan_reg.yaml builds the regression vector from the same runs,
+# and the sweeps use that one.
+base: cogx_f25.yaml
+name: cogx_pan
+attribute: pan
+
+outcome:
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7]

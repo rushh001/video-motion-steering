@@ -241,6 +241,18 @@ STAGES = {
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_confirm.yaml"],
         ["-m", "steer.analyze", "--config", "configs/cogx_confirm.yaml"],
     ]},
+    # Pan on CogVideoX. Record 30 scenes x 8 seeds of "the camera pans quickly" (--split 0/2 and 1/2 on ONE account:
+    # the vector kernel needs every recording, and raw activations are not copied between accounts).
+    "cogx-pan-record": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["ALL_GPUS", "-m", "steer.outcome", "record", "--config", "configs/cogx_pan.yaml"],
+    ]},
+    # Both pan vectors from the recordings (pass the record kernels as --source), then the dose test.
+    "cogx-pan-vec": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["-m", "steer.outcome", "vectors", "--config", "configs/cogx_pan.yaml"],
+        ["-m", "steer.outcome", "vectors", "--config", "configs/cogx_pan_reg.yaml"],
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_pan_dose.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/cogx_pan_dose.yaml"],
+    ]},
 }
 
 

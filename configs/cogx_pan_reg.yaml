@@ -1,0 +1,10 @@
+# configs/cogx_pan.yaml with the regression vector (steer.outcome, method regress): least squares over all 240
+# recorded runs, activations on the pan (cam_dx) with total motion held fixed. Same recordings; the vector is
+# vectors_pan_reg_cogx2b_f25.pt. Base for the CogVideoX pan sweeps (cogx_pan_dose.yaml and the ones after it).
+base: cogx_pan.yaml
+name: cogx_pan_reg
+vector_name: pan_reg_cogx2b_f25
+
+attributes:
+  pan:
+    outcome: {method: regress, controls: [motion]}

@@ -58,6 +58,8 @@ Each account has its own 30 h a week. A second account cannot read the first one
 
 - **What the state copy holds:** the text cache, the vectors and ranges, and every finished results table. The sweep skips work that is already in those tables.
 - **`--split k/K`:** runs K kernels side by side on one job. All 2×K GPUs share the remaining work evenly, largest jobs first.
+- **Split kernels must start from the same results.** Each kernel works out its share from the results it can see, by whole (prompt, seed) groups, so shares can be uneven (8 prompts over 3 kernels gave 4 / 2 / 2).
+- **Finishing a split job that ran out of time:** the new kernel must see every kernel's results, or it redoes the others' videos. Fetch them all, copy the result tables with the vectors and ranges into one folder, `upload-state --state <name> --from <folder>`, then `run <stage> --state <name>` with no `--split`.
 - **Merging is safe:** each run writes its own `results_<run>_shard<i>of<n>.csv`, so merged outputs never overwrite each other. The analysis reads every `results*.csv` and drops duplicates.
 
 ## Remaining runs (plan from 2 Nov 2026)
