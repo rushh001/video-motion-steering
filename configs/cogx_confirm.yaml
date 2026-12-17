@@ -1,0 +1,21 @@
+# CogVideoX-2B: steering against the prompt edit, and plain addition against the cap (the Wan confirmation, E3 + E5,
+# on a second model family). Runs on held-out prompts 8-29, which its screening (prompts 0-7) did not choose on.
+# 22 prompts x 2 seeds x (1 + 2 places x 2 methods x 7 alphas + 2 prompts) = 1364 videos, about 200 s each on a T4:
+# about 38 kernel-hours on T4 x2, split over accounts.
+base: cogx_f25.yaml
+name: cogx_confirm
+
+sweep:
+  n_prompts: 22
+  prompt_offset: 8
+  seeds: [0, 1]
+  methods: [add, cap]
+  # Half of Wan's strengths (dose test, 16 Dec 2026, and screening, 17 Dec 2026): this model's clean range on steps
+  # 10-30% ends near +0.5. +1 is where plain addition smears, so the cap should matter there; -0.5 on all steps
+  # freezes the video. +-0.125 and +-0.25 are the matched-motion points against the prompt edits.
+  alphas: [-0.5, -0.25, -0.125, 0.125, 0.25, 0.5, 1.0]
+  # Place A: blocks 15-19 on steps 10-30%. Place B: the same blocks on all steps, where over-steering happens.
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.1, 0.3]}
+    - {layers: [15, 16, 17, 18, 19], window: [0.0, 1.0]}
+  baselines: [prompt_pos, prompt_neg]
