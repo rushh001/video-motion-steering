@@ -10,6 +10,43 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 17 Dec 2026: CogVideoX-2B where and when: the early steps again, and depth barely matters (kernels `vms-cogx-screen-a/-b/-c/-a3`, `vms-cogx-calib`)
+
+- **Design:** `configs/cogx_screening.yaml`, the Wan screening grid at half the strengths. 8 prompts (eval 00–07), seed 0, plain addition, 6 block groups × 5 step windows × α {−0.25, +0.25, +0.5}, plus the unsteered video and both prompt edits: 744 videos, about 206 s each on a T4, none non-finite.
+- **Measure:** the motion ratio to the unsteered video of the same prompt, as a median over prompts. A mean difference would be one scene's: unsteered motion runs from 0.35 to 11.8 on these prompts (prompt 07 alone is 11.8).
+- **By step window** (median over the 6 block groups and 8 prompts, 48 videos per cell):
+
+  | Steps steered | Ratio at −0.25 | Ratio at +0.25 | Ratio at +0.5 | LPIPS at +0.25 | Broken at +0.5 |
+  |---|---|---|---|---|---|
+  | 0–10% | 0.66 | 1.51 | 1.92 | 0.24 | 12% |
+  | **10–30%** | **0.37** | **2.19** | **2.04** | 0.30 | 6% |
+  | 30–60% | 0.86 | 1.04 | 1.21 | 0.15 | 0% |
+  | 60–100% | 0.95 | 1.03 | 1.06 | 0.11 | 0% |
+  | all steps | 0.16 | 2.86 | 3.24 | 0.52 | 100% |
+
+- **By block group, on steps 10–30%:**
+
+  | Blocks | Ratio at −0.25 | Ratio at +0.25 | Ratio at +0.5 |
+  |---|---|---|---|
+  | 0–4 | 0.36 | 2.42 | 2.00 |
+  | 5–9 | 0.39 | 2.29 | 2.48 |
+  | 10–14 | 0.46 | 2.15 | 2.48 |
+  | 15–19 | 0.45 | 2.19 | 2.49 |
+  | 20–24 | 0.45 | 2.14 | 2.48 |
+  | 25–29 | 0.37 | 2.18 | 2.28 |
+
+- **Direction, scene by scene:** the video at +0.25 is faster than the one at −0.25 in 238 of 240 scene pairs (30 places × 8 scenes), and in 48 of 48 on steps 10–30%.
+- **Prompt edits on these 8 prompts:** "very fast" and "very slowly" both moved speed the intended way in 8 of 8 (median ratio 2.7 and 0.55). On Wan they were unreliable; the 44-video confirmation will show whether this holds.
+- **What this shows:**
+  - **When:** the same answer as on Wan. Steps 10–30% carry the effect, and steps 30–100% change motion by 3–21%. Steering all steps moves more, but with far more scene change (LPIPS 0.52 against 0.30) and every video broken at +0.5.
+  - **Where:** unlike Wan, the block group barely matters. All six give a ratio of 2.1–2.4 at +0.25. On Wan blocks 15–24 were strongest and the first and last groups weakest.
+  - **Saturation:** on steps 10–30% the speed-up stops growing between +0.25 and +0.5 (2.19 and 2.04), while scene change keeps rising (LPIPS 0.30 to 0.45).
+  - **Slowing down works here.** −0.25 on steps 10–30% cuts motion to 0.37 of the unsteered video. On Wan there was no room to slow.
+- **Calibration** (`cogx-calib`, 40 unsteered runs, 184 s each): `ranges_speed_cogx2b_f25.pt`, 25 steps × 30 blocks. In blocks 15–19 the natural range is about 3.8–4.2 times the vector's length wide.
+- **Same setting, same video.** A continuation kernel pushed by mistake (`cogx-screen-a2`) could see only split A's results and remade 138 videos that account 2 had already made. Every metric of those 138 matches the original exactly, across two accounts and sessions. The cost was about 4 kernel-hours on account 1; `cogx-screen-a3`, given all results as state, made the missing 75.
+- **Decision:** the steering-vs-prompt test uses the same place as Wan, blocks 15–19 on steps 10–30% (place A) and on all steps (place B). It was fixed from the six prompts complete at the time; the two added prompts do not change it. `configs/cogx_confirm.yaml`: held-out prompts 08–29 × 2 seeds, addition and cap, α {−0.5, −0.25, −0.125, +0.125, +0.25, +0.5, +1}, both prompt edits: 1,364 videos.
+- **Started 13:10–13:20 IST:** six kernels `cogx-confirm-a…f` on accounts 2, 4 and 3 (two each), `--state vms-state-cogx --split k/6 --hours 9`.
+
 ## 16 Dec 2026: CogVideoX-2B speed vector and dose test: it steers, at about half Wan's strengths (kernels `vms-cogx-collect-a/-b`, `vms-cogx-vec`, account 1)
 
 - **Recording:** 240 runs (60 speed pairs × 2 seeds × fast and slow), 25 frames × 25 steps, 176–192 s per run, all finite. Two kernels of about 3 h each.
