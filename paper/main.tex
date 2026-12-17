@@ -40,19 +40,21 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Text prompts control motion in video diffusion models poorly: ``very slowly'' slows a video about as often as a coin
-flip, and ``pan left'' does not set the direction of a pan. We study whether motion can instead be controlled by
-adding steering vectors to the activations of a video diffusion transformer, with no training. On Wan2.1 (1.3B and
-14B) we report four findings from about 15{,}700 generated videos. (i) \emph{When matters more than where}: speed is
-set in the first 30\% of denoising steps, and the blocks where the speed direction is easiest to read are not the
-blocks where adding it works best. (ii) At the same measured speed, steering preserves the scene far better than
-rewording the prompt (LPIPS lower by 0.11--0.33) at equal VBench quality, and the result holds on VBench prompts and
-on 81-frame clips. (iii) Clamping the steered projection to its natural range, as done for language models, does
-not improve quality at matched motion, but it is an effective limiter: over-steered, it breaks 39\% of videos
-where plain addition breaks 95\%. (iv) For camera pan, the vector built from contrasting prompts fails, because the
-prompts differ in how much moves and not in which way. A vector regressed on the pan the model actually produced,
-with total motion held fixed, sets the pan direction in 38--40 of 40 held-out cases, including on prompts with no
-camera words. Vectors recorded on one-second clips steer five-second clips unchanged.
+Text prompts give only coarse control over motion in video diffusion models; on Wan2.1, for example, asking for a
+scene to move ``very slowly'' slows the video down about half the time, and ``pan left'' does not set the direction
+of a pan. We study whether motion can instead be controlled without any training, by adding steering vectors to
+the activations of a video diffusion transformer, and report four findings on Wan2.1 (1.3B and 14B) from about
+15{,}700 generated videos. First, the timing of the intervention matters more than its depth, as speed is set in
+the first 30\% of denoising steps and the blocks in which the speed direction is easiest to read are different
+from those in which adding it is most effective. Second, at the same measured speed, steering preserves the scene
+considerably better than rewording the prompt (LPIPS lower by 0.11--0.33) at equal VBench quality, and this
+carries over to VBench prompts and to 81-frame clips steered with vectors recorded on 17-frame clips. Third,
+clamping the steered projection to its natural range, as is done for language models, does not improve quality at
+matched motion, although it is an effective limiter, since an over-steered model breaks 39\% of videos with the
+clamp where plain addition breaks 95\%. Finally, for camera pan we find that the vector built from contrasting
+prompts fails because the two prompts differ mainly in how much moves and hardly in the direction, whereas a
+vector regressed on the pan that the model actually produced, with total motion held fixed, sets the pan
+direction in 38--40 of 40 held-out cases, including on prompts with no camera words.
 \end{abstract}
 
 \begin{figure*}[t]
@@ -60,7 +62,7 @@ camera words. Vectors recorded on one-second clips steer five-second clips uncha
 \includegraphics[width=\textwidth]{fig_teaser.pdf}
 \caption{Two examples, each chosen to sit near the average effect. (a) Wan2.1-1.3B, ``an ice skater gliding across
 a frozen pond''. The steered video (blocks 15--19, steps 10--30\%, $\alpha=0.5$) comes close to the speed of the
-``very fast'' prompt edit and stays closer to the unsteered video (LPIPS 0.23 against 0.35). Motion is in \% of
+``very fast'' prompt edit and stays closer to the unsteered video (LPIPS 0.23 compared with 0.35). Motion is in \% of
 frame width per frame. (b) The pan vector, regressed on the pan the model itself produced, at $\alpha=-1$ and $+1$
 on a held-out scene. The third column shows the dashed pixel row at each of the 17 frames, with time running
 down, so a pan appears as slanted streaks. This pair's difference in pan (0.67) is the median of the 40 test
@@ -70,112 +72,120 @@ pairs. Steering here also shifts the colours.}
 
 \section{Introduction}
 
-Open text-to-video models now produce coherent five-second clips, but the user's control over \emph{how things
-move} is still coarse. A prompt offers a handful of speed words, and changing them changes the scene: a different
-subject pose, background or camera. Some motion words are not followed at all. On Wan2.1~\citep{wan2025}, the
-prompt edit ``very slowly'' reduced motion in 21 of 44 videos in our tests, and ``pans quickly to the left'' and
-``to the right'' moved the camera in the requested direction in 35 of 80.
+Open text-to-video models can now generate coherent five-second clips, yet users still have little control over
+\emph{how things move}. A prompt offers only a handful of speed words, and changing them usually changes the scene as well: the subject's pose, the background or the camera
+no longer match the original video. Some motion
+words are not followed at all. In our tests on Wan2.1~\citep{wan2025}, the prompt edit ``very slowly'' reduced
+motion in 21 of 44 videos. The edits ``pans quickly to the left'' and ``to the right'' moved the camera in the
+requested direction in only 35 of 80.
 
-Activation steering offers a different handle. In language models, adding a mean-difference vector to the residual
-stream shifts behaviour without training~\citep{turner2023actadd,rimsky2024caa}. For image diffusion the approach
-is now common~\citep{shift2026,casteer2025,equisteer2026,act2025}. For video it has been used mostly for safety and
-concept erasure~\citep{lalqr2026,mute2026,erasesae2026}, and continuous control of motion with plain steering
-vectors has not been characterised.
+Activation steering is a possible alternative. In language models, adding a mean-difference vector to the residual
+stream shifts the model's behaviour without any training~\citep{turner2023actadd,rimsky2024caa}. The same idea is now
+widely used for image diffusion~\citep{shift2026,casteer2025,equisteer2026,act2025}. For video, however,
+steering has so far been applied mostly to safety and concept
+erasure~\citep{lalqr2026,mute2026,erasesae2026}, and to our knowledge the continuous control of motion with plain
+steering vectors has not been characterised.
 
-We ask three questions about steering motion in a video diffusion transformer (DiT);
-Figure~\ref{fig:teaser} shows two examples of what the vectors do.
+In this paper we study how to steer motion in a video diffusion transformer (DiT), and organise the study around
+three questions. Figure~\ref{fig:teaser} shows two examples of what the resulting vectors do.
 
-\textbf{Where and when?} We map which blocks and which denoising steps change speed when a speed vector is added
-(Section~\ref{sec:where}). Speed is set in steps 0--5 of 20. The direction is most readable in blocks 3--9 at step
-0, but adding it works best in blocks 15--24. One vector shared by all steps does as well as one vector per step.
+The first question is \emph{where and when} a speed vector should be added. We map which blocks and which
+denoising steps change speed (Section~\ref{sec:where}) and find that speed is set in steps 0--5 of 20. The speed direction is most readable in blocks 3--9 at step 0, yet adding it works best in blocks 15--24.
+A single vector shared by all steps does as well as one vector per step.
 
-\textbf{How far?} Large pushes break videos. We adapt activation capping~\citep{assistantaxis2026} to diffusion:
-each token's projection on the steering direction is moved by at most the amount that keeps it inside the range
-seen in unsteered generations. Against our own hypothesis, capping does not improve quality at matched motion. It
-does make over-steering much less destructive (Section~\ref{sec:cap}).
+The second question is \emph{how far} one can push, given that large pushes break videos. We adapt activation
+capping~\citep{assistantaxis2026} to diffusion, so that each token's projection on the steering direction is moved
+by at most the amount that keeps it inside the range seen in unsteered generations. Contrary to our initial
+hypothesis, capping does not improve quality at matched motion, but it does make over-steering much less
+destructive (Section~\ref{sec:cap}).
 
-\textbf{Is it better than the prompt?} We compare each method at the \emph{same measured motion}, per prompt and
-seed, since consistency metrics degrade whenever motion rises. Steering keeps the scene closer to the unsteered
-video than prompt edits do, at equal VBench quality (Section~\ref{sec:prompt}).
+The third question is whether steering is \emph{better than editing the prompt}. Consistency metrics degrade whenever motion rises, so a fair comparison has to be made at the \emph{same measured
+motion}. We do this for every prompt and seed, and under this comparison steering keeps the scene closer to the unsteered video than prompt edits do, at equal
+VBench quality (Section~\ref{sec:prompt}).
 
-A fourth result came from a failure. A vector built from ``pans left'' minus ``pans right'' prompts does not steer
-the pan direction. We show that it encodes the amount of motion, and introduce \emph{outcome-labelled} vectors:
-generate one direction-free prompt with many seeds, measure the pan in each video with optical flow, and regress
-the activations on that measurement while holding total motion fixed (Section~\ref{sec:pan}). This vector sets the
-pan direction on held-out scenes, on a model ten times larger, on VBench prompts without camera words, and on
-81-frame clips.
+A fourth result came out of a failure. We first built a pan vector from ``pans left'' minus ``pans right'' prompts
+and found that it does not steer the pan direction. We show that this vector encodes the amount of motion instead. To
+address the problem, we introduce \emph{outcome-labelled} vectors. To build one, we generate a single
+direction-free prompt with many seeds, measure the pan in each video with optical flow, and regress the
+activations on that measurement while holding total motion fixed (Section~\ref{sec:pan}). The resulting vector
+sets the pan direction on held-out scenes, on a model ten times larger, on VBench prompts without camera words,
+and on 81-frame clips.
 
-Our contributions are:
+Our contributions are as follows:
 \begin{itemize}\setlength\itemsep{0pt}
-\item a block $\times$ step map of where speed can be steered in Wan2.1, with a matched-motion protocol for
-comparing steering methods and prompt edits;
-\item evidence that steering preserves the scene better than prompt edits at matched speed, on template and VBench
-prompts and at 17, 33 and 81 frames;
-\item range-capped steering for diffusion, with an honest negative result at matched motion and a positive one as
-a limiter;
-\item outcome-labelled regression vectors, which steer an attribute the model does not follow in text.
+\item We provide a block $\times$ step map of where speed can be steered in Wan2.1, together with a matched-motion
+protocol for comparing steering methods and prompt edits.
+\item We show that steering preserves the scene better than prompt edits at matched speed, on both template and
+VBench prompts and at 17, 33 and 81 frames.
+\item We adapt range-capped steering to diffusion and report a negative result at matched motion, along with a
+positive one when the cap is used as a limiter.
+\item We propose outcome-labelled regression vectors, which steer an attribute that the model does not follow in
+text.
 \end{itemize}
 
-\section{Related work}
+\section{Related Work}
 
-\textbf{Steering in language models.} Contrastive activation addition adds the mean activation difference between
-prompts with and without a property~\citep{turner2023actadd,rimsky2024caa}. Steering vectors can be unreliable on
-individual inputs~\citep{tan2024}, and prompting often beats steering on concept benchmarks~\citep{axbench2025}.
-The Assistant Axis work~\citep{assistantaxis2026} caps activations along a direction to their normal range; we carry this idea to diffusion.
-\citet{neymansteer2026} frame steering as estimating the gradient of an outcome regression and extend it to continuous
-outcomes, which is close in spirit to our outcome-labelled vectors.
+\textbf{Steering in language models.} Contrastive activation addition steers a language model by adding the mean
+activation difference between prompts with and without a property~\citep{turner2023actadd,rimsky2024caa}. Such vectors are not always reliable. They can fail on individual inputs~\citep{tan2024}, and prompting often
+outperforms steering on concept benchmarks~\citep{axbench2025}. The Assistant Axis
+work~\citep{assistantaxis2026} caps activations along a direction to their normal range, and we carry this idea
+over to diffusion. \citet{neymansteer2026} frame steering as estimating the gradient of an outcome regression and
+extend it to continuous outcomes, which is close in spirit to our outcome-labelled vectors.
 
-\textbf{Steering in image diffusion.} SHIFT~\citep{shift2026} finds that in Flux one vector computed at the first
-denoising step does as well as per-step vectors; we confirm the shared-vector result for video motion. CASteer,
-EquiSteer and AcT bound or gate the edit~\citep{casteer2025,equisteer2026,act2025}. Editing sparse-autoencoder
-features can push activations out of distribution and cause artifacts~\citep{lookdonttouch2026}, and concept
-trajectories in activation space can be curved rather than straight~\citep{kansteer2026}.
+\textbf{Steering in image diffusion.} For image models, SHIFT~\citep{shift2026} finds that in Flux a single vector
+computed at the first denoising step does as well as per-step vectors. We confirm this shared-vector result
+for video motion. CASteer, EquiSteer and AcT bound or gate the edit~\citep{casteer2025,equisteer2026,act2025}. It
+has also been observed that editing sparse-autoencoder features can push activations out of distribution and cause
+artifacts~\citep{lookdonttouch2026}, and that concept trajectories in activation space can be
+curved~\citep{kansteer2026}.
 
-\textbf{Steering and probing video models.} LA-LQR steers Wan2.1-14B and HunyuanVideo for safety and colour with a
-feedback controller~\citep{lalqr2026}. MUTE and EraseSAE erase concepts, MUTE motion concepts such as
-kicking~\citep{mute2026,erasesae2026}; STAS steers ``massive activation'' dimensions for
-coherence~\citep{stas2026}. Several studies find that motion is decided early in
+\textbf{Steering and probing video models.} In video, LA-LQR steers Wan2.1-14B and HunyuanVideo for safety and
+colour with a feedback controller~\citep{lalqr2026}. MUTE and EraseSAE erase concepts, which in the case of MUTE
+include motion concepts such as kicking~\citep{mute2026,erasesae2026}, and STAS steers ``massive activation''
+dimensions for coherence~\citep{stas2026}. Several studies find that motion is decided early in
 denoising~\citep{motiontimesteps2025,li2026physics,thaw2026}, and that what is readable and what is causally
-effective separate across depth~\citep{reins2026,esmati2026}; our map agrees with both and adds where a speed
-vector can be \emph{applied}. Closest
-to our pan result, \citet{kneifl2026} fit probes to simulator labels of object speed and direction in
-image-to-video models and flip a rolling ball's direction in 31--45\% of cases; they report that a single pooled
-vector does not steer and use one direction per token. A concurrent anonymous submission reports the same for
-a ball's launch angle, on a model trained on synthetic videos and on Wan2.1-1.3B~\citep{anon2027motion}. Both
-concern the direction of one object, which differs from position to position. Speed, amount of motion and camera
-pan are properties of the whole clip, and for them we find that one pooled vector is enough: we steer camera pan
-in text-to-video with a single vector learned from the model's own outputs, and show why the prompt-contrast
-vector fails.
-\citet{verdini2026tts} find that for a speaking-rate axis in speech synthesis clamping stays stable where addition
-breaks at the slow extreme, and that rate is readable at all depths but steerable only at mid depth; both match
-our results in another modality.
+effective separate across depth~\citep{reins2026,esmati2026}. Our map agrees with both observations and adds where
+a speed vector can be \emph{applied}.
 
-\textbf{Motion control without steering.} TokenDial optimises additive token offsets as sliders, including
-slower/faster motion sliders, with the generator frozen~\citep{tokendial2026}; Concept Sliders train LoRA
-adapters~\citep{gandikota2024}. THAW and MotionCFG raise the amount of motion by changing guidance in the early
-steps~\citep{thaw2026,motioncfg2026}. Motion-transfer
-methods need a reference video~\citep{ditflow2025}, and training-free camera control needs a camera path or guide
-video. Our vectors need no training and no reference: only a sign and a strength.
+The work closest to our pan result is that of \citet{kneifl2026}, who fit probes to simulator labels of object
+speed and direction in image-to-video models and flip a rolling ball's direction in 31--45\% of cases. They report
+that a single pooled vector does not steer, and therefore use one direction per token. A concurrent anonymous
+submission reports the same for a ball's launch angle, on a model trained on synthetic videos and on
+Wan2.1-1.3B~\citep{anon2027motion}. Both studies concern the direction of a single object, which differs from
+position to position. Speed, amount of motion and camera pan are, in contrast, properties of the whole clip, and
+for these we find that one pooled vector is enough. In particular, we steer camera pan in text-to-video with a
+single vector learned from the model's own outputs, and we show why the prompt-contrast vector fails. In speech
+synthesis, \citet{verdini2026tts} find that for a speaking-rate axis clamping stays stable where addition breaks
+at the slow extreme, and that rate is readable at all depths but steerable only at mid depth. Both findings match
+ours in another modality.
+
+\textbf{Motion control without steering.} Several other lines of work control motion without steering vectors.
+TokenDial optimises additive token offsets as sliders, including slower/faster motion sliders, with the generator
+frozen~\citep{tokendial2026}, and Concept Sliders train LoRA adapters~\citep{gandikota2024}. THAW and MotionCFG
+raise the amount of motion by changing guidance in the early steps~\citep{thaw2026,motioncfg2026}. Motion-transfer
+methods require a reference video~\citep{ditflow2025}, and training-free camera control requires a camera path or
+a guide video. Our vectors, by comparison, need neither training nor a reference, and are controlled by a sign and
+a strength.
 \todo{compare with TokenDial if its code is released}
 
 \section{Method}
 \label{sec:method}
 
 \textbf{Model.} Wan2.1-T2V~\citep{wan2025} denoises a grid of video latent tokens with a stack of transformer
-blocks (30 for the 1.3B model, 40 for the 14B) that read the prompt through cross-attention. We use $480\times832$,
-20 UniPC steps, flow shift 3 and guidance scale 5. With classifier-free guidance, each step runs the model on the
-prompt (conditional pass) and on a negative prompt (unconditional pass). Unless stated, clips have 17 frames; we
-also test 33 and 81.
+blocks (30 for the 1.3B model and 40 for the 14B), which read the prompt through cross-attention. We generate at
+$480\times832$ with 20 UniPC steps, flow shift 3 and guidance scale 5. Under classifier-free guidance, each step
+runs the model once on the prompt (the conditional pass) and once on a negative prompt (the unconditional pass).
+Unless stated otherwise, clips have 17 frames. We also test 33 and 81 frames.
 
-\textbf{Prompt-contrast vectors.} For an attribute we write pairs of prompts that differ only in that attribute
-(60 pairs for speed, e.g.\ ``a horse \emph{galloping at full speed}/\emph{walking slowly} across a meadow''). For
-each prompt we record, at every step $s$ and block $l$ of the conditional pass, the mean of the block output over
-all video tokens. The steering vector $v_{s,l}$ is the mean over training pairs of the difference between the two
-sides. We hold out 20\% of pairs to score each site by \emph{pair accuracy}: how often a held-out fast prompt
-projects higher on $v_{s,l}$ than its slow twin.
+\textbf{Prompt-contrast vectors.} For a given attribute, we write pairs of prompts that differ only in that
+attribute. For speed we use 60 pairs such as ``a horse \emph{galloping at full speed}/\emph{walking slowly} across
+a meadow''. For each prompt we record the mean of the block output over all video tokens, at every step $s$ and
+block $l$ of the conditional pass. The steering vector $v_{s,l}$ is then the mean, over the training pairs, of the
+difference between the two sides. We hold out 20\% of the pairs and score each site by its \emph{pair accuracy}: how often a held-out fast
+prompt projects higher on $v_{s,l}$ than its slow twin.
 
-\textbf{Interventions.} At chosen steps and blocks, every video token $h$ of the block output is edited, with
-$u = v/\lVert v\rVert$ and $p = h^\top u$:
+\textbf{Interventions.} At the chosen steps and blocks, every video token $h$ of the block output is edited. Writing
+$u = v/\lVert v\rVert$ and $p = h^\top u$, the three interventions are
 \begin{align*}
 \text{add:}\quad & h' = h + \alpha v,\\
 \text{norm:}\quad & h' = (h + \alpha v)\,\lVert h\rVert / \lVert h + \alpha v\rVert,\\
@@ -184,128 +194,137 @@ $u = v/\lVert v\rVert$ and $p = h^\top u$:
 \end{align*}
 for $\alpha>0$, and mirrored with $\mathit{lo}$ for $\alpha<0$. The limits $\mathit{hi}_{s,l}$ and $\mathit{lo}_{s,l}$
 are the 95th and 5th percentiles of $p$ over tokens in unsteered generations of the ``fast'' and ``slow'' prompts.
-A capped token is never pushed past the natural range and never pulled back.
+A capped token is therefore never pushed beyond the natural range. A token that already lies beyond it is left
+where it is.
 
-\textbf{Strength.} Each block's output carries what earlier blocks added, so applying $\alpha$ at each of $k$
-consecutive blocks pushes about $k\alpha$. We therefore define $\alpha$ as the total over a block group and give
-each block $\alpha/k$. With this split, $\alpha=1$ is about one natural fast-minus-slow difference.
+\textbf{Strength.} Because each block's output carries what earlier blocks added, applying $\alpha$ at each of $k$
+consecutive blocks pushes by about $k\alpha$ in total. We therefore define $\alpha$ as the total over a block
+group and give each block $\alpha/k$. With this convention, $\alpha=1$ corresponds to roughly one natural
+fast-minus-slow difference.
 
-\textbf{Which pass.} We steer the conditional pass only. The guided prediction is
-$\epsilon_u + g\,(\epsilon_c - \epsilon_u)$, so an edit to the conditional pass is amplified by the guidance scale,
-while the same edit on both passes largely cancels: steering both passes changes motion 4--40$\times$ less at the
-same $\alpha$ (Appendix~\ref{app:both}).
+\textbf{Which pass to steer.} We steer the conditional pass only. Since the guided prediction is
+$\epsilon_u + g\,(\epsilon_c - \epsilon_u)$, an edit to the conditional pass is amplified by the guidance scale,
+whereas the same edit applied to both passes largely cancels. In our experiments, steering both passes changes
+motion 4--40$\times$ less at the same $\alpha$ (Appendix~\ref{app:both}).
 
-\textbf{Outcome-labelled vectors.} When the model does not follow the words that differ between two prompts, their
-activation difference describes the wording, not the behaviour. We instead take one direction-free prompt per
-scene (``\emph{scene}, the camera pans quickly''; 30 scenes $\times$ 8 seeds), measure the outcome $y$ in each
-generated video (signed horizontal camera flow), and centre activations and $y$ within each scene. The
-\emph{difference} variant subtracts the mean activation of runs with $y\le-0.2$ from those with $y\ge 0.2$. The
-\emph{regression} variant fits, at each site, the least-squares slope of the activations on the part of $y$ that a
-control variable (total motion) does not explain, using every run, and scales it by the outcome gap between the
-labelled groups.
+\textbf{Outcome-labelled vectors.} When the model does not follow the words that differ between two prompts, the
+activation difference between them reflects the wording and tells us little about the behaviour. In this case we
+take one direction-free prompt per scene (``\emph{scene}, the camera pans quickly''; 30 scenes $\times$ 8 seeds),
+measure the outcome $y$ in each generated video (the signed horizontal camera flow), and centre both the activations and $y$ within each scene. We consider two variants. The \emph{difference} variant subtracts the mean
+activation of runs with $y\le-0.2$ from that of runs with $y\ge 0.2$. The \emph{regression} variant uses every run
+and fits, at each site, the least-squares slope of the activations on the part of $y$ that a control variable
+(total motion) does not explain. This slope is then scaled by the outcome gap between the labelled groups.
 
-\section{Evaluation protocol}
+\section{Evaluation Protocol}
 \label{sec:protocol}
 
-\textbf{Metrics.} \emph{Motion} is the mean optical-flow magnitude from RAFT~\citep{raft2020}, in \% of frame width
-per frame. \emph{Camera pan} is the median horizontal flow (positive: the camera pans left) and \emph{subject
-motion} is the flow left after removing it. \emph{Warping error} measures temporal artifacts. \emph{Scene
-preservation} is LPIPS~\citep{lpips2018} and DINOv2~\citep{dinov2} similarity to the unsteered video with the same
-prompt and seed. We also report CLIP score to the prompt and six prompt-free VBench dimensions~\citep{vbench2024}.
+\textbf{Metrics.} \emph{Motion} is the mean optical-flow magnitude from RAFT~\citep{raft2020}, in \% of frame width per frame. \emph{Camera pan} is the median horizontal flow, which is positive when the camera pans
+left. \emph{Subject motion} is the flow that remains after removing it. \emph{Warping error} measures temporal
+artifacts. \emph{Scene preservation} is measured by LPIPS~\citep{lpips2018} and DINOv2~\citep{dinov2} similarity to the
+unsteered video with the same prompt and seed. We also report the CLIP score to the prompt and six prompt-free
+VBench dimensions~\citep{vbench2024}.
 
-\textbf{Matched-motion comparison.} Consistency metrics get worse whenever motion increases, so comparing methods
-at the same $\alpha$, or steering against a prompt edit directly, confounds quality with motion. For each prompt
-and seed we trace each method's curve of metrics against motion over $\alpha$, cut it where motion stops moving
-the intended way, and read the metrics by linear interpolation at a target motion: fixed offsets for method
-comparisons, or the motion the prompt edit reached for comparisons with it. Nothing is extrapolated.
+\textbf{Matched-motion comparison.} Consistency metrics get worse whenever motion increases. As a result,
+comparing methods at the same $\alpha$, or comparing steering directly against a prompt edit, confounds quality
+with motion. To avoid this, for each prompt and seed we trace each method's curve of metrics against motion over
+$\alpha$, cut the curve where motion stops moving in the intended direction, and read the metrics by linear
+interpolation at a target motion. The target is a fixed offset when we compare methods, and the motion reached by
+the prompt edit when we compare against that edit. No value is extrapolated beyond the measured range.
 
-\textbf{Statistics.} Intervals are 95\% bootstrap intervals over prompts, with seeds of a prompt averaged first.
-For direction we use a paired sign test: is the pan at $+\alpha$ larger than at $-\alpha$ for the same scene and
-seed? A video is \emph{broken} if its DINO similarity to the unsteered video is below 0.5 or its warping error
-exceeds four times the unsteered video's; otherwise it is \emph{intact}.
+\textbf{Statistics.} All intervals are 95\% bootstrap intervals over prompts, with the seeds of a prompt averaged
+first. For direction we use a paired sign test: is the pan at $+\alpha$ larger than at $-\alpha$ for the same scene
+and seed? A video counts as \emph{broken} if its DINO similarity to the unsteered video is below 0.5 or its warping error
+exceeds four times that of the unsteered video, and as \emph{intact} otherwise.
 
-\textbf{Prompts.} Places and settings are chosen on 8 screening prompts and confirmed on 22 other prompts with 2
-seeds. To test prompts we did not write, we draw 20 prompts at random from VBench's motion list (excluding prompts
-that already state a speed or describe a still subject) and insert only ``very fast''/``very slowly''; for pan we
-use VBench's 10 camera scenes plus 10 random VBench prompts, with VBench's own ``, pan left''/``, pan right''.
+\textbf{Prompts.} Places and settings are chosen on 8 screening prompts and confirmed on 22 other prompts with 2 seeds. To test prompts that we did not write, we draw 20 prompts at random from VBench's motion list, excluding
+prompts that already state a speed or describe a still subject. In these we insert only ``very fast''/``very
+slowly''. For
+pan we use VBench's 10 camera scenes together with 10 random VBench prompts, with VBench's own ``, pan
+left''/``, pan right'' as the edits.
 
-\section{Where and when is speed decided?}
+\section{Where and When Is Speed Decided?}
 \label{sec:where}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_where_when.pdf}
-\caption{Speed in Wan2.1-1.3B. (a) Held-out pair accuracy of the speed vector at each step and block: the direction
+\caption{Speed in Wan2.1-1.3B. (a) Held-out pair accuracy of the speed vector at each step and block. The direction
 is most readable at step 0 in the early blocks. (b) Change in motion when the vector is added at $\alpha=1$ to a
-group of five blocks on a window of steps (8 prompts $\times$ 2 seeds): steps 10--30\% dominate at every depth, and
-blocks 15--19 are strongest. (c) Blocks 15--19 steered two steps at a time, with 95\% intervals over prompts: speed
-is set on steps 0--5.}
+group of five blocks on a window of steps (8 prompts $\times$ 2 seeds). Steps 10--30\% dominate at every depth, and
+blocks 15--19 are the strongest. (c) Blocks 15--19 steered two steps at a time, with 95\% intervals over prompts,
+which shows that speed is set on steps 0--5.}
 \label{fig:where}
 \end{figure*}
 
-Figure~\ref{fig:where}a shows where the speed direction separates held-out fast and slow prompts: mostly at step 0
-and in blocks 3--9. Figure~\ref{fig:where}b shows where \emph{adding} it changes speed. The step window matters
-more than depth. Steering steps 10--30\% adds 2.9--3.6 at every block group; the next window, steps 30--60\%, adds
-0.5--1.5. Among block groups, 15--19 and 20--24 are strongest, well after the most readable blocks. The map
-replicates across seeds: the per-condition change in motion has Pearson $r=0.97$ between seed 0 and seed 1 over 90
-conditions.
+Figure~\ref{fig:where}a shows where the speed direction separates held-out fast and slow prompts, which is mostly
+at step 0 and in blocks 3--9. Figure~\ref{fig:where}b shows where \emph{adding} the vector changes speed. Here the step window matters more
+than depth: steering steps 10--30\% adds 2.9--3.6 at every block group, whereas the next window, steps 30--60\%,
+adds only 0.5--1.5. Among the block groups, 15--19 and 20--24 are the strongest, well
+after the most readable blocks. The map also replicates across seeds: the per-condition change in motion has a Pearson correlation of
+$r=0.97$ between seed 0 and seed 1 over 90 conditions.
 
-Steering two steps at a time (Figure~\ref{fig:where}c) locates the effect precisely. At $\alpha=2$, steps 2--3 add
-4.75 [3.95, 5.56]. From step 6 on, $\alpha=1$ adds at most 0.2 per window, until the last two steps, which add 0.36 with the
-highest warping error per unit of motion: flicker rather than speed.
+To locate the effect more precisely, we steer two steps at a time (Figure~\ref{fig:where}c). At $\alpha=2$, steps
+2--3 add 4.75 [3.95, 5.56]. From step 6 onwards, $\alpha=1$ adds at most 0.2 per window. The exception is the last two steps, which add
+0.36. These last steps also have the highest warping error per unit of motion, which
+suggests that the motion added there is mostly flicker.
 
-\textbf{One vector per block is enough.} Replacing the 20 per-step vectors of a block by their mean changes little.
-At matched motion on all steps, the shared vector preserves the scene slightly better (LPIPS lower by 0.04--0.07,
-intervals excluding 0) and is indistinguishable on steps 10--30\% (Appendix~\ref{app:shared}). This agrees with
-SHIFT's finding for images that one vector does as well as per-step vectors~\citep{shift2026}: \emph{when} to
-steer matters, but the direction does not need to change with the step.
+\textbf{Shared vectors.} We also test whether the direction needs to change with the step. Replacing the 20
+per-step vectors of a block by their mean changes little. At matched motion on all steps, the shared vector even
+preserves the scene slightly better (LPIPS lower by 0.04--0.07, with intervals excluding 0). On steps
+10--30\% the two are indistinguishable (Appendix~\ref{app:shared}). This agrees with the finding of SHIFT for
+images, where one vector does as well as per-step vectors~\citep{shift2026}. It appears that \emph{when} to steer
+matters, while the direction itself can stay the same across steps.
 
-\textbf{Different attributes, different times.} A vector for the \emph{amount} of subject motion (``busy with
-lots of movement'' vs.\ ``calm and almost motionless'') behaves differently: it raises subject motion at every step
-window, the last 40\% of steps included (Section~\ref{sec:other}).
+\textbf{Other attributes.} The timing is not the same for every attribute. A vector for the \emph{amount} of
+subject motion (``busy with lots of movement'' vs.\ ``calm and almost motionless'') behaves differently from the
+speed vector. It raises subject motion in every step window, including the last 40\% of steps
+(Section~\ref{sec:other}).
 
-\section{Steering versus rewording the prompt}
+\section{Steering Versus Rewording the Prompt}
 \label{sec:prompt}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_matched.pdf}
-\caption{Scene change of steering minus scene change of the prompt edit, at the motion the prompt edit reached for
-the same prompt and seed (95\% intervals over prompts; $n$ prompts could be matched). Steering preserves the scene
-better in every setting, including VBench prompts and 81-frame clips.}
+\caption{Scene change of steering minus scene change of the prompt edit, at the motion that the prompt edit reached
+for the same prompt and seed (95\% intervals over prompts; $n$ is the number of prompts that could be matched).
+Steering preserves the scene better in every setting, including VBench prompts and 81-frame clips.}
 \label{fig:matched}
 \end{figure*}
 
-\textbf{Prompt edits are unreliable.} On the 22 confirmation prompts and 2 seeds, ``very fast'' sped up 36 of 44
-videos and ``very slowly'' slowed 21 of 44. On VBench prompts the counts are 34 and 23 of 40. Steering on steps
-10--30\% moved speed the intended way in 40 of 40 VBench videos at every $\alpha$ from $-1$ to $+2$.
+\textbf{Reliability of prompt edits.} The prompt edits are themselves unreliable. On the 22
+confirmation prompts and 2 seeds, ``very fast'' sped up 36 of 44 videos, and ``very slowly'' slowed down only 21
+of 44. On VBench prompts the corresponding counts are 34 and 23 of 40. In contrast, steering on steps 10--30\%
+moved speed in the intended direction in 40 of 40 VBench videos at every $\alpha$ from $-1$ to $+2$.
 
-\textbf{At matched speed, steering preserves the scene.} Figure~\ref{fig:matched} compares each steered video,
-interpolated to the speed its prompt edit reached, with that prompt edit. On the confirmation prompts, steering
-steps 10--30\% lowers LPIPS by 0.106 [0.073, 0.140] against ``very fast'' and by 0.131 [0.083, 0.174] against
-``very slowly''; DINO similarity is higher by 0.11 and 0.12. Steering all steps gives $-0.188$ and $-0.130$. The
-advantage grows with clip length: at 33 frames, $-0.335$ [$-0.374$, $-0.292$] on all steps.
+\textbf{Scene preservation at matched speed.} Figure~\ref{fig:matched} compares each steered video, interpolated
+to the speed that its prompt edit reached, with that prompt edit. On the confirmation prompts, steering steps
+10--30\% lowers LPIPS by 0.106 [0.073, 0.140] against ``very fast'' and by 0.131 [0.083, 0.174] against ``very
+slowly''. DINO similarity is higher by 0.11 and 0.12, respectively. Steering all steps gives $-0.188$ and
+$-0.130$. The advantage grows with clip length and reaches $-0.335$ [$-0.374$, $-0.292$] on all steps at 33 frames. It
+is of the same size on prompts that we did not write. On the VBench prompts, LPIPS changes by $-0.113$ and
+$-0.150$ against ``very fast'' and by $-0.186$ and $-0.177$ against ``very slowly'', for steps 10--30\% and all
+steps, respectively.
 
-\textbf{What it costs.} Speeding up by steering has slightly more temporal artifacts than the ``very fast'' prompt
-(warping error $+0.003$ to $+0.006$ at 17 frames, $+0.009$ to $+0.018$ on VBench prompts); slowing down does not.
-CLIP score to the prompt is not distinguishable on template prompts and is lower by 0.3--0.7 on VBench prompts.
-On six VBench dimensions, steering and the prompt edit are indistinguishable at matched speed, except motion
-smoothness, lower by 0.008 [0.005, 0.011] when speeding up (Appendix~\ref{app:vbench}). Steering's advantage is
-keeping the scene, not higher per-video quality.
-
-\textbf{Prompts we did not write.} On VBench prompts the scene-preservation advantage is the same size:
-LPIPS $-0.113$ and $-0.150$ against ``very fast'', $-0.186$ and $-0.177$ against ``very slowly''.
+\textbf{Costs.} This advantage comes at some cost: speeding up by steering produces slightly more temporal
+artifacts than the ``very fast'' prompt (warping error $+0.003$ to $+0.006$ at 17 frames, and $+0.009$ to $+0.018$
+on VBench prompts). Slowing down does not. The CLIP score to the prompt is not distinguishable on
+template prompts and is lower by 0.3--0.7 on VBench prompts. On six VBench dimensions, steering and the prompt
+edit are indistinguishable at matched speed, except for motion smoothness, which is lower by 0.008 [0.005, 0.011]
+when speeding up (Appendix~\ref{app:vbench}). We therefore see the benefit of steering in keeping the scene, and
+we do not claim higher per-video quality.
 
 \textbf{Native length.} Recording new vectors for 81-frame clips would cost about 60 GPU-hours on our hardware, so
-we applied the 17-frame vectors to 81-frame generation unchanged. They work: on steps 10--30\%, $\alpha=0.5$ and
-$1$ sped up 9 and 10 of 10 held-out prompts (median $+0.38$ and $+1.81$) with DINO 0.87 and 0.81 and at most 10\%
-broken, while ``very slowly'' slowed 5 of 10. For the 5 prompts whose ``very fast'' speed could be matched, LPIPS
-is lower by 0.181 [0.081, 0.330]. At 81 frames, steering all steps is far too strong.
+we instead applied the 17-frame vectors to 81-frame generation without any change. We find that they still work. On steps 10--30\%, $\alpha=0.5$ and $1$ sped up 9 and 10 of 10 held-out prompts
+(median $+0.38$ and $+1.81$), with DINO 0.87 and 0.81 and at most 10\% of videos broken. The ``very slowly''
+prompt, by comparison, slowed 5 of 10. For the 5 prompts
+whose ``very fast'' speed could be matched, LPIPS is lower by 0.181 [0.081, 0.330]. Steering all steps is far too strong at this length.
 
-\textbf{Text-embedding steering} (adding the mean fast-minus-slow text feature to the prompt tokens) barely
-changes motion at the strengths we tried and is not a competitive baseline (Appendix~\ref{app:text}).
+\textbf{Text-embedding steering.} As a further baseline, we add the mean fast-minus-slow text feature to the
+prompt tokens. This barely changes motion at the strengths we tried, and we do not consider it a competitive
+baseline (Appendix~\ref{app:text}).
 
-\section{How far: range-capped steering}
+\section{How Far: Range-Capped Steering}
 \label{sec:cap}
 
 \begin{figure}[t]
@@ -316,114 +335,117 @@ projection to its natural range does little at moderate strength and prevents mo
 \label{fig:cap}
 \end{figure}
 
-We expected capping to give the same motion with fewer artifacts. It does not. At matched motion on steps
-10--30\%, capped, norm-preserving and plain addition are indistinguishable. On all steps, capping has lower warping
-error only at the largest target ($-0.007$ [$-0.012$, $-0.002$] at $+4$) and changes the scene slightly
-\emph{more} (LPIPS $+0.013$ to $+0.017$). A likely reason is that the cap moves only the tokens below the limit,
-so the edit is uneven across the frame.
+We expected capping to give the same motion with fewer artifacts. This is not what we observe. At matched
+motion on steps 10--30\%, capped, norm-preserving and plain addition are indistinguishable. On all steps, capping
+has a lower warping error only at the largest target ($-0.007$ [$-0.012$, $-0.002$] at $+4$). It also changes the
+scene slightly \emph{more} (LPIPS $+0.013$ to $+0.017$). One likely reason is that the cap moves only the tokens
+below the limit, which makes the edit uneven across the frame.
 
-Capping is useful in a different way (Figure~\ref{fig:cap}). At the same $\alpha$, an over-turned knob saturates
-instead of destroying the video. On all steps at $\alpha=1$, plain addition breaks 95\% [82, 100] of videos and
-capping 39\% [21, 57]; at $\alpha=2$ on steps 10--30\%, 57\% against 21\%. VBench quality follows: on all steps at
-$\alpha=1$, smoothness is 0.94 against 0.89 and imaging quality 34.4 against 29.0. The capped video also moves less
-($+9.3$ against $+18.0$), which is the point: the cap trades reach for safety. We therefore recommend capping as a
-limiter for users who set $\alpha$ by hand, not as a way to improve quality at a given motion.
+Capping is nevertheless useful in a different way (Figure~\ref{fig:cap}): at the same $\alpha$, a knob that is
+turned too far saturates instead of destroying the video. On all steps at $\alpha=1$, plain addition breaks 95\%
+[82, 100] of videos and capping 39\% [21, 57]. At $\alpha=2$ on steps 10--30\% the figures are 57\% and
+21\%. VBench quality follows the same pattern, as on all steps at $\alpha=1$ smoothness is 0.94 with the cap and 0.89
+without it, and imaging quality is 34.4 and 29.0. The capped video also moves less ($+9.3$ compared with $+18.0$). This is expected, because the cap gives up reach in
+exchange for safety. We therefore recommend capping as a limiter for users who
+set $\alpha$ by hand. We do not recommend it as a way of improving quality at a given motion.
 
-\section{Steering what the model does: camera pan}
+\section{Steering What the Model Does: Camera Pan}
 \label{sec:pan}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_pan.pdf}
-\caption{Camera pan (\% of frame width per frame; positive: pans left). Left three panels: pan at $-\alpha$ against
-pan at $+\alpha$ for the same scene and seed (20 held-out scenes $\times$ 2 seeds, blocks 15--19, steps 10--30\%,
-$\alpha=1$; the prompt-contrast vector at matched norm). Points above the diagonal moved the intended way. Right:
-share of pairs with pan at $+\alpha$ above pan at $-\alpha$, and share of prompt edits (``left''/``right'') that
-moved the camera the requested way, in four settings.}
+\caption{Camera pan, in \% of frame width per frame (positive values pan left). The three panels on the left plot
+the pan at $-\alpha$ against the pan at $+\alpha$ for the same scene and seed (20 held-out scenes $\times$ 2 seeds,
+blocks 15--19, steps 10--30\%, $\alpha=1$; the prompt-contrast vector is applied at matched norm), so that points
+above the diagonal moved in the intended direction. The right panel shows the share of pairs with pan at
+$+\alpha$ above pan at $-\alpha$, and the share of prompt edits (``left''/``right'') that moved the camera as
+requested, in four settings.}
 \label{fig:pan}
 \end{figure*}
 
-\textbf{The prompt-contrast vector fails.} Wan2.1 does not follow the direction of a pan: ``pans quickly to the
-left/right'' moved the camera the requested way in 35 of 80 videos. The vector built from these prompts is clean by
-the usual score (held-out pair accuracy 0.87) but does not steer the direction: at matched norm, the pan at
-$+\alpha$ exceeds the pan at $-\alpha$ in 17 of 40 pairs (Figure~\ref{fig:pan}). It does change the video: at
-$-\alpha$ every one of 120 videos gains motion (median $+1.39$). The difference between ``left'' and ``right'' in
-the activations is about how much moves, not which way.
+\textbf{Failure of the prompt-contrast vector.} Wan2.1 does not reliably follow the direction of a pan. In our
+tests, ``pans quickly to the left/right'' moved the camera in the requested direction in 35 of 80 videos. The
+vector built from these prompts looks clean by the usual score, with a held-out pair accuracy of 0.87. Yet it
+does not steer the direction. At matched norm, the pan at $+\alpha$ exceeds the pan at $-\alpha$ in only 17 of 40
+pairs (Figure~\ref{fig:pan}). The vector does change the video, however. At $-\alpha$, every one of 120 videos gains motion (median $+1.39$). This indicates that the difference between ``left'' and ``right'' in the
+activations mostly reflects how much the scene moves and carries little information about the direction.
 
-\textbf{Outcome-labelled vectors work.} The model does pan when asked to, in a direction set by the seed.
-Labelling each run by the pan it produced gives a vector that steers direction: with the regression variant,
-39 of 40 pairs at $\alpha=0.5$ ($p<10^{-10}$, sign test; 20 of 20 scenes) with 95\% of videos intact, and 38 of
-40 at $\alpha=1$. The median difference between $+1$ and $-1$ is 0.66\% of the frame width per frame, about 11\%
-of the frame over a 17-frame clip.
+\textbf{Outcome-labelled vectors.} Although the model ignores the requested direction, it does pan when asked to,
+in a direction that depends on the seed. We can therefore label each run by the pan that it actually produced. The resulting vector steers the direction. With the regression variant, the pan is larger at $+\alpha$ in 39
+of 40 pairs at $\alpha=0.5$ ($p<10^{-10}$, sign test; 20 of 20 scenes), with 95\% of videos intact, and in 38 of
+40 pairs at $\alpha=1$. The median difference between $+1$ and $-1$ is 0.66\% of the frame width per frame, which
+amounts to about 11\% of the frame over a 17-frame clip.
 
-\textbf{Holding motion fixed matters.} The recorded pans are lopsided (58 runs pan clearly left, 4 right), and
-pan correlates with total motion. The difference variant inherits this: at $-1$ it makes 119 of 120 videos busier
-(median $+0.48$) and at $+1$ it calms them and barely pans ($+0.10$). The regression variant, with total motion as
-a control, moves the pan both ways ($-0.24$ and $+0.38$) while total motion changes by $+0.02$ and $+0.17$. At
-$\alpha=0.5$ it moves the pan 3--5 times further than the difference variant at similar damage.
+\textbf{The role of the motion control.} The recorded pans are lopsided: 58 runs pan clearly left and only 4 right. Pan is also correlated with total
+motion. The difference variant inherits this imbalance: at $-1$ it makes 119 of 120 videos busier (median $+0.48$), and at $+1$ it calms them and barely pans ($+0.10$). The
+regression variant, which uses total motion as a control, moves the pan in both directions ($-0.24$ and $+0.38$)
+while total motion changes by only $+0.02$ and $+0.17$. At $\alpha=0.5$ it moves the pan 3--5 times further than
+the difference variant at a similar level of damage.
 
-\textbf{It transfers.} (i) \emph{Scale}: on Wan2.1-14B, with its own recordings, the direction holds in 37 of 40
-pairs (19 of 20 scenes) and 96--100\% of videos stay intact; total motion does not change. The 14B needs about
-three times more push for the same pan. (ii) \emph{Prompts}: on 20 VBench scenes whose prompts contain no camera
-words, the vector learned on ``the camera pans quickly'' prompts sets the direction in 34 of 40 pairs at
-$\alpha=0.5$ and 39 of 40 at $\alpha=1$ with 98\% intact. VBench's own ``, pan left'' and ``, pan right'' moved the
-camera the same way as each other (41 of 80 as requested). (iii) \emph{Length}: at 81 frames, with the 17-frame
-vector, 10 of 10 scenes at both strengths.
+\textbf{Transfer.} The regression vector transfers along three axes: model scale, prompts and clip length. (i) \emph{Scale}: on Wan2.1-14B, with its own recordings, the direction holds in 37 of 40 pairs (19 of 20 scenes)
+and 96--100\% of videos stay intact, with no change in total motion. The 14B does need about three times more
+push for the same pan. (ii) \emph{Prompts}: on 20 VBench scenes whose prompts contain no camera words, the vector learned on
+``the camera pans quickly'' prompts sets the direction in 34 of 40 pairs at $\alpha=0.5$ and in 39 of 40 at
+$\alpha=1$, with 98\% intact. By comparison, VBench's own ``, pan left'' and ``, pan right'' moved the camera the
+same way as each other (41 of 80 as requested). (iii) \emph{Length}: at 81 frames, with the 17-frame vector, the
+direction holds in 10 of 10 scenes at both strengths.
 
-\section{Other motion attributes}
+\section{Other Motion Attributes}
 \label{sec:other}
 
-\textbf{Amount of subject motion.} On 12 held-out prompts $\times$ 2 seeds, steering matches the ``busy with lots
-of movement'' prompt edit's subject motion with LPIPS lower by 0.24--0.26 and DINO higher by 0.32--0.41, on steps
-10--30\% and equally on steps 60--100\%. Unlike speed, this attribute can be steered late. Capping again matches
-addition at matched motion and limits damage at the same strength (50\% broken against 96--100\% on late steps at
-$\alpha\ge1$). Reducing motion could not be tested: unsteered videos are already nearly still.
+\textbf{Amount of subject motion.} On 12 held-out prompts $\times$ 2 seeds, steering matches the subject motion of
+the ``busy with lots of movement'' prompt edit with LPIPS lower by 0.24--0.26 and DINO higher by 0.32--0.41. This holds on steps 10--30\% and equally on steps 60--100\%. Unlike speed, this attribute can therefore be
+steered late. Capping again matches addition at matched motion and limits the damage at the same strength (50\% of videos broken instead of 96--100\% on late steps at $\alpha\ge1$). We could not test reducing motion, because the unsteered videos
+are already nearly still.
 
-\textbf{Negative results.} Forward camera motion and zoom were not usefully steerable at 17 frames, with either
-kind of vector: forward flow rose in 12--13 of 24 videos, and no setting moved zoom the intended way in more than 6
-of 8 scenes. The model barely zooms at this length, so there is little outcome variation to learn from. We did not
-retry these at 81 frames.
+\textbf{Negative results.} Forward camera motion and zoom were not usefully steerable at 17 frames with either kind of vector: forward flow rose in 12--13 of 24 videos, and no setting moved zoom in the intended direction in
+more than 6 of 8 scenes. The model barely zooms at this length, so there is probably too little variation in the
+outcome to learn from. We did not retry these attributes at 81 frames.
 
-\textbf{Speed on Wan2.1-14B.} A screening run (8 prompts, 1 seed) repeats the pattern of
-Figure~\ref{fig:where}b: early steps dominate at every depth, with about 2--3 times less change per unit $\alpha$
-(Appendix~\ref{app:14b}). We did not run the matched-speed comparison on the 14B.
+\textbf{Speed on Wan2.1-14B.} A screening run on the 14B (8 prompts, 1 seed) repeats the pattern of
+Figure~\ref{fig:where}b. The early steps dominate at every depth, although the change per unit $\alpha$ is about
+2--3 times smaller (Appendix~\ref{app:14b}). We did not run the matched-speed comparison on this model.
 
 \section{Limitations}
 
-\textbf{One model family.} All results are on Wan2.1. Whether the map and the pan result hold for other
-architectures, such as models with joint text--video attention, is untested. \textbf{Automatic metrics only.}
-``Faster'' is optical flow and ``same scene'' is LPIPS and DINO; we ran no human study. \textbf{Speed is entangled
-with the camera.} Wan2.1 expresses ``fast'' partly as camera panning with motion blur, under both steering and
-prompt edits (subject and camera motion split alike at matched total motion); a pure subject-speed knob would need
-an outcome-labelled vector with camera motion held fixed. \textbf{Slowing down has little room}: most unsteered
-videos barely move. \textbf{Long clips.} The 81-frame results use vectors recorded at 17 frames, 10 prompts and
-one seed; the cap and the 14B were not tested at that length. \textbf{No trained baseline.} We do not compare with
-learned sliders such as TokenDial. \textbf{Strength is not calibrated across settings}: the same $\alpha$ pushes
-differently at other clip lengths and model sizes.
+Our study has several limitations. First, all results are on a single model family, Wan2.1. We have not
+tested whether the map and the pan result hold for other architectures, such as models with joint text--video
+attention. Second, we rely on automatic metrics only: ``faster'' is measured by optical flow and ``same scene'' by LPIPS and
+DINO. We ran no human study. Third, speed is entangled with the camera. Wan2.1 expresses ``fast''
+partly as camera panning with motion blur, under both steering and prompt edits (subject and camera motion split
+alike at matched total motion). A pure subject-speed control would therefore require an outcome-labelled vector
+with camera motion held fixed. Fourth, slowing down has little room, since most unsteered videos barely move to begin with. Fifth,
+the 81-frame results use vectors recorded at 17 frames, 10 prompts and one seed, and neither the cap nor the 14B
+was tested at that length. Finally, we do not compare with learned sliders such as TokenDial. The strength is
+also not calibrated across settings, as the same $\alpha$ pushes differently at other clip lengths and model sizes.
 
 \section{Conclusion}
 
-Motion in a video diffusion transformer can be steered with plain activation vectors, if they are applied at the
-right time and built from the right contrast. For speed, the right time is the first 30\% of denoising. For
-attributes the model does not follow in text, the right contrast is between what the model did, not between what
-it was told. Steering then gives what prompts do not: a continuous control that leaves the rest of the scene in
-place. Capping the push to the natural range does not make steering better, but it makes it safe to overdo.
+We have shown that motion in a video diffusion transformer can be steered with plain activation vectors, provided
+that they are applied at the right time and built from the right contrast. For speed, the right time is the first
+30\% of denoising. For attributes that the model does not follow in text, we found it necessary to contrast what
+the model actually did instead of what it was asked to do. With these two ingredients, steering offers a
+continuous control that leaves the rest of the scene largely in place, which prompt edits do not provide. Capping the push to the natural range did not make steering better in our experiments. It did, however, make
+over-steering much less harmful. We leave a subject-speed control and a human evaluation to future work.
 
-\section*{AI Use Statement}
+\section*{AI Disclosure Statement}
 
 An AI coding assistant (Claude, Anthropic) was used throughout this project under the author's direction. It wrote
-most of the experiment and analysis code, launched and monitored the runs, checked the references against arXiv
-and OpenReview, and drafted the text, tables and figures. The author directed the research, decided which
-experiments to run, and is responsible for all content. The video generators studied and the models behind the
-metrics (optical flow, LPIPS, DINO, CLIP, VBench) are objects and instruments of the study and are described in
-the paper.
+most of the experiment and analysis code, launched and monitored the runs, analysed the results, checked the
+references against arXiv and OpenReview, and drafted the text, tables and figures of this paper. To verify its
+output, the code is covered by unit tests and every number in the paper is computed by scripts from the stored
+results of the runs. The author directed the research,
+decided which experiments to run, and is responsible for all content. The video generators studied and the models
+behind the metrics (optical flow, LPIPS, DINO, CLIP, VBench) are objects and instruments of the study and are
+described in the paper.
 
 \section*{Impact Statement}
 
 This paper studies how to change motion in existing open video generators without training. More controllable
-generators raise the concerns the generators already raise, such as misleading synthetic video. The method changes
-how a clip moves, not who or what appears in it, and we see no risk specific to it beyond those of the underlying
-models.
+generators raise the concerns that the generators already raise, such as misleading synthetic video. Our method
+changes how a clip moves and does not control who or what appears in it, so we do not see a risk specific to it
+beyond those of the underlying models.
 
 \bibliographystyle{icml2027}
 \bibliography{refs}
@@ -431,7 +453,7 @@ models.
 \appendix
 \onecolumn
 
-\section{Steering both guidance passes}
+\section{Steering Both Guidance Passes}
 \label{app:both}
 \begin{figure}[H]
 \centering
@@ -440,10 +462,10 @@ models.
 seed 0, blocks 15--19, plain addition). The same edit on both passes largely cancels in the guided prediction.}
 \end{figure}
 At the same $\alpha$, steering both passes moved motion less than steering the conditional pass in 19--22 of 22
-videos per condition for $\alpha>0$. On all steps at $\alpha=1$ the median change is $+0.69$ against $+18.8$, and
-no video breaks, against 96\%.
+videos per condition for $\alpha>0$. On all steps at $\alpha=1$ the median change is $+0.69$, compared with $+18.8$ when only the
+conditional pass is steered, and no video breaks, whereas 96\% do in that case.
 
-\section{Shared versus per-step vectors}
+\section{Shared Versus Per-Step Vectors}
 \label{app:shared}
 Table~\ref{tab:shared} compares one vector per block (the mean of its 20 per-step vectors) with the per-step
 vectors, each read where its own strength curve reaches the same measured motion.
@@ -479,7 +501,7 @@ Imaging quality is on a 0--100 scale, the others on 0--1. Bold where the 95\% in
 \input{tables/vbench_cap.tex}
 \end{table}
 
-\section{Text-embedding baseline}
+\section{Text-Embedding Baseline}
 \label{app:text}
 The text-embedding baseline adds the mean difference between the ``fast'' and ``slow'' prompt embeddings to the
 prompt embedding, at strengths 1, 2 and 4. Table~\ref{tab:text} shows that it barely changes motion: of 22
@@ -521,8 +543,7 @@ model & $\alpha$ & pairs with $+\alpha > -\alpha$ (of 40) & scenes (of 20) & med
 \end{table}
 \begin{table}[H]
 \caption{Speed screening on the 14B: median change in motion from the unsteered video, as the range over block
-groups (8 prompts, seed 0, plain addition). The 14B's unsteered videos are calmer (median motion 0.17 against
-0.40). DINO similarity to the unsteered video stays above 0.5 in every steered video except on all steps at
+groups (8 prompts, seed 0, plain addition). The 14B's unsteered videos are calmer (median motion 0.17, compared with 0.40 for the 1.3B). DINO similarity to the unsteered video stays above 0.5 in every steered video except on all steps at
 $\alpha=1$ (75--88\%).}
 \label{tab:14bspeed}
 \centering\small
@@ -539,11 +560,11 @@ all & $-0.11$ to $-0.13$ & $+1.39$ to $+3.35$ & $+1.84$ to $+6.26$ & $+1.87$ to 
 \end{tabular}
 \end{table}
 
-\section{Prompts, settings and compute}
+\section{Prompts, Settings and Compute}
 \label{app:settings}
 \textbf{Prompts.} Template prompts have the form ``\emph{subject and action}, realistic video, natural
 lighting''. The speed vector comes from 60 contrast pairs (30 subjects in two settings), e.g.\ ``a dog sprinting
-across a grassy field'' against ``a dog walking slowly across a grassy field'', each recorded with 2 seeds. The 30
+across a grassy field'' paired with ``a dog walking slowly across a grassy field'', each recorded with 2 seeds. The 30
 speed test prompts use other subjects, e.g.\ ``a fox running through a snowy forest''; prompts 0--7 are used for
 screening and 8--29 for the confirmation, and the prompt edits insert ``very fast'' or ``very slowly''. The pan
 recordings are 30 scenes $\times$ 8 seeds of ``\emph{scene}, the camera pans quickly'', and the pan test uses 20
@@ -553,12 +574,12 @@ leaving out prompts that already state a speed or describe a still subject; the 
 fixed seed from its overall-consistency list; the neutral prompt has no camera words, and the edits are VBench's
 own suffixes ``, pan left'' and ``, pan right''. All prompt files are in the code release.
 
-\textbf{Generation.} Wan2.1 at $480\times832$, 20 UniPC steps, flow shift 3, guidance 5, 16 fps, and 17 frames
-unless stated. The negative prompt is Wan's usual English one with its motion words (``static'', ``still
+\textbf{Generation.} We run Wan2.1 at $480\times832$ with 20 UniPC steps, flow shift 3, guidance scale 5 and 16 fps,
+and generate 17 frames unless stated otherwise. The negative prompt is Wan's usual English one with its motion words (``static'', ``still
 picture'', ``walking backwards'') removed, so that it does not push every video toward motion. The 1.3B
 transformer runs in fp16 and the 14B in bf16.
 
-\textbf{Compute.} About 15{,}700 videos. On a Kaggle T4 a 17-frame 1.3B video takes about 2.0 minutes including
+\textbf{Compute.} The experiments comprise about 15{,}700 videos. On a Kaggle T4 a 17-frame 1.3B video takes about 2.0 minutes including
 scoring, 9.5 minutes at 49 frames and 21.5 minutes at 81 frames. On an A100 a 17-frame video takes 19--29 s on the
 1.3B and 66 s on the 14B.
 
