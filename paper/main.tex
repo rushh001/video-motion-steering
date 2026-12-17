@@ -1,28 +1,43 @@
 % Where, When and How Far: Steering Motion in Video Diffusion Transformers
 % First full draft, 15 Dec 2026. Target: ICML 2027 (abstract 14 Jan, paper 22 Jan 2027; 8 pages + appendix).
 % Every number here comes from paper/numbers.json (python paper/make_figures.py) or docs/05_RESULTS_LOG.md.
-% TODO before submission: switch to the ICML 2027 style file; (refs.bib checked against arXiv on 16 Dec 2026);
-% add the AI-disclosure statement ICML requires. Teaser: python paper/make_teaser.py.
-\documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.75in]{geometry}
+% ICML 2027 style (icml2027.sty and .bst, from icml.cc on 17 Dec 2026). \usepackage{icml2027} is the blind version:
+% it hides the authors. Use [preprint] for arXiv and [accepted] for the camera-ready. refs.bib was checked against arXiv on 16 Dec 2026.
+% Teaser: python paper/make_teaser.py.
+\documentclass{article}
 \usepackage[T1]{fontenc}
-\usepackage{times}
-\usepackage{amsmath,amssymb}
+\usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{float}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb}
 \graphicspath{{figures/}}
 \newcommand{\dm}{\Delta\text{motion}}
 \newcommand{\todo}[1]{\textbf{[TODO: #1]}}
 
-\title{Where, When and How Far:\\Steering Motion in Video Diffusion Transformers}
-\author{Mohd Zaid Husain\\\small Independent researcher}
-\date{}
+\icmltitlerunning{Where, When and How Far: Steering Motion in Video Diffusion Transformers}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+  \icmltitle{Where, When and How Far:\\Steering Motion in Video Diffusion Transformers}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Mohd Zaid Husain}{ind}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{ind}{Independent researcher}
+  % required by the style; the blind version prints an anonymous address instead of this one
+  \icmlcorrespondingauthor{Mohd Zaid Husain}{rushhinjam@gmail.com}
+
+  \icmlkeywords{video diffusion, activation steering, motion control, interpretability}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
 
 \begin{abstract}
 Text prompts control motion in video diffusion models poorly: ``very slowly'' slows a video about as often as a coin
@@ -394,7 +409,23 @@ attributes the model does not follow in text, the right contrast is between what
 it was told. Steering then gives what prompts do not: a continuous control that leaves the rest of the scene in
 place. Capping the push to the natural range does not make steering better, but it makes it safe to overdo.
 
-\bibliographystyle{plainnat}
+\section*{AI Use Statement}
+
+An AI coding assistant (Claude, Anthropic) was used throughout this project under the author's direction. It wrote
+most of the experiment and analysis code, launched and monitored the runs, checked the references against arXiv
+and OpenReview, and drafted the text, tables and figures. The author directed the research, decided which
+experiments to run, and is responsible for all content. The video generators studied and the models behind the
+metrics (optical flow, LPIPS, DINO, CLIP, VBench) are objects and instruments of the study and are described in
+the paper.
+
+\section*{Impact Statement}
+
+This paper studies how to change motion in existing open video generators without training. More controllable
+generators raise the concerns the generators already raise, such as misleading synthetic video. The method changes
+how a clip moves, not who or what appears in it, and we see no risk specific to it beyond those of the underlying
+models.
+
+\bibliographystyle{icml2027}
 \bibliography{refs}
 
 \appendix
@@ -417,13 +448,13 @@ no video breaks, against 96\%.
 Table~\ref{tab:shared} compares one vector per block (the mean of its 20 per-step vectors) with the per-step
 vectors, each read where its own strength curve reaches the same measured motion.
 \begin{table}[H]
-\centering\small
-\input{tables/shared.tex}
 \caption{Shared minus per-step vectors at matched motion (blocks 15--19, plain addition, 22 held-out prompts
 $\times$ 2 seeds; $n$ = prompts where both reach the target). Targets are the unsteered motion plus a fixed
 amount (\% of frame width per frame) or minus a share of it. Mean and 95\% bootstrap interval over prompts; bold
 where the interval excludes 0. Lower warp and LPIPS and higher DINO favour the shared vector.}
 \label{tab:shared}
+\centering\small
+\input{tables/shared.tex}
 \end{table}
 
 \section{VBench}
@@ -432,20 +463,20 @@ We scored the confirmation videos on six VBench dimensions in its custom-input m
 compares steering with the prompt edit at the speed the prompt edit reached, and Table~\ref{tab:vbcap} compares the
 cap with plain addition at matched motion.
 \begin{table}[H]
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\input{tables/vbench_prompt.tex}
 \caption{Steering minus the prompt edit at the prompt's own speed, on VBench (blocks 15--19; $n$ = prompts where
 the edit moved speed the intended way and steering reaches that speed). Positive means steering scores higher.
 Imaging quality is on a 0--100 scale, the others on 0--1. Bold where the 95\% interval excludes 0.}
 \label{tab:vbprompt}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\input{tables/vbench_prompt.tex}
 \end{table}
 \begin{table}[H]
+\caption{Cap minus plain addition at matched motion, on VBench. Positive means the cap scores higher.}
+\label{tab:vbcap}
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \input{tables/vbench_cap.tex}
-\caption{Cap minus plain addition at matched motion, on VBench. Positive means the cap scores higher.}
-\label{tab:vbcap}
 \end{table}
 
 \section{Text-embedding baseline}
@@ -455,11 +486,11 @@ prompt embedding, at strengths 1, 2 and 4. Table~\ref{tab:text} shows that it ba
 prompts, 13 reach the unsteered motion $+0.5$, 7 reach $+1$, 5 reach $+2$ and 1 reaches $+4$, so it cannot be
 compared with activation steering over the same range.
 \begin{table}[H]
-\centering\small
-\input{tables/text.tex}
 \caption{Text-side baselines on the confirmation prompts (22 prompts $\times$ 2 seeds; three strengths for
 text-embedding steering). Mean and 95\% bootstrap interval.}
 \label{tab:text}
+\centering\small
+\input{tables/text.tex}
 \end{table}
 
 \section{Wan2.1-14B}
@@ -468,6 +499,11 @@ The 14B has 40 blocks. We recorded its own activations, built its own speed and 
 designs: the pan direction test with the regression vector on steps 10--30\% (Table~\ref{tab:14bpan}) and the
 speed screening grid over 8 block groups and 5 step windows (Table~\ref{tab:14bspeed}).
 \begin{table}[H]
+\caption{Pan direction per scene on the two model sizes, for three block groups at matching relative depth
+(blocks 5--9, 20--24, 35--39 of 40 on the 14B; 5--9, 15--19, 25--29 of 30 on the 1.3B). 20 held-out scenes
+$\times$ 2 seeds. The median difference is in camera pan, \% of frame width per frame. Ranges are over the three
+block groups.}
+\label{tab:14bpan}
 \centering\small
 \begin{tabular}{llcccc}
 \toprule
@@ -482,13 +518,13 @@ model & $\alpha$ & pairs with $+\alpha > -\alpha$ (of 40) & scenes (of 20) & med
 1.3B & 1.5 & 38, 40, 40 & 20 & $+0.80$ to $+0.91$ & 45--75\% \\
 \bottomrule
 \end{tabular}
-\caption{Pan direction per scene on the two model sizes, for three block groups at matching relative depth
-(blocks 5--9, 20--24, 35--39 of 40 on the 14B; 5--9, 15--19, 25--29 of 30 on the 1.3B). 20 held-out scenes
-$\times$ 2 seeds. The median difference is in camera pan, \% of frame width per frame. Ranges are over the three
-block groups.}
-\label{tab:14bpan}
 \end{table}
 \begin{table}[H]
+\caption{Speed screening on the 14B: median change in motion from the unsteered video, as the range over block
+groups (8 prompts, seed 0, plain addition). The 14B's unsteered videos are calmer (median motion 0.17 against
+0.40). DINO similarity to the unsteered video stays above 0.5 in every steered video except on all steps at
+$\alpha=1$ (75--88\%).}
+\label{tab:14bspeed}
 \centering\small
 \begin{tabular}{lcccc}
 \toprule
@@ -501,11 +537,6 @@ steps & 14B, $\alpha=-0.5$ & 14B, $\alpha=+0.5$ & 14B, $\alpha=+1$ & 1.3B, $\alp
 all & $-0.11$ to $-0.13$ & $+1.39$ to $+3.35$ & $+1.84$ to $+6.26$ & $+1.87$ to $+4.75$ \\
 \bottomrule
 \end{tabular}
-\caption{Speed screening on the 14B: median change in motion from the unsteered video, as the range over block
-groups (8 prompts, seed 0, plain addition). The 14B's unsteered videos are calmer (median motion 0.17 against
-0.40). DINO similarity to the unsteered video stays above 0.5 in every steered video except on all steps at
-$\alpha=1$ (75--88\%).}
-\label{tab:14bspeed}
 \end{table}
 
 \section{Prompts, settings and compute}
