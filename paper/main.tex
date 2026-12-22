@@ -43,15 +43,17 @@
 Text prompts give only coarse control over motion in video diffusion models; on Wan2.1, for example, asking for a
 scene to move ``very slowly'' slows the video down about half the time, and ``pan left'' does not set the direction
 of a pan. We study whether motion can instead be controlled without any training, by adding steering vectors to
-the activations of a video diffusion transformer, and report four findings on Wan2.1 (1.3B and 14B) from about
-15{,}700 generated videos. First, the timing of the intervention matters more than its depth, as speed is set in
-the first 30\% of denoising steps and the blocks in which the speed direction is easiest to read are different
-from those in which adding it is most effective. Second, at the same measured speed, steering preserves the scene
-considerably better than rewording the prompt (LPIPS lower by 0.11--0.33) at equal VBench quality, and this
-carries over to VBench prompts and to 81-frame clips steered with vectors recorded on 17-frame clips. Third,
-clamping the steered projection to its natural range, as is done for language models, does not improve quality at
-matched motion, although it is an effective limiter, since an over-steered model breaks 39\% of videos with the
-clamp where plain addition breaks 95\%. Finally, for camera pan we find that the vector built from contrasting
+the activations of a video diffusion transformer, and report four findings from about 18{,}300 generated
+videos with Wan2.1 (1.3B and 14B), repeating the speed experiments on CogVideoX-2B. First, the timing of the
+intervention matters more than its depth, as on both models speed is set in the first 30\% of denoising steps, and
+on Wan2.1 the blocks in which the speed direction is easiest to read are different from those in which adding it is
+most effective. Second, at the same measured speed, steering preserves the scene considerably better than rewording
+the prompt (LPIPS lower by 0.11--0.33 on Wan2.1, and by 0.07--0.11 on CogVideoX-2B when steps 10--30\% are
+steered), and on Wan2.1 this holds at equal VBench quality and carries over to VBench prompts and to 81-frame clips
+steered with vectors recorded on 17-frame clips.
+Third, clamping the steered projection to its natural range, as is done for language models, does not improve
+quality at matched motion, although on both models it is an effective limiter, since an over-steered Wan2.1 breaks
+39\% of videos with the clamp where plain addition breaks 95\%. Finally, for camera pan we find that the vector built from contrasting
 prompts fails because the two prompts differ mainly in how much moves and hardly in the direction, whereas a
 vector regressed on the pan that the model actually produced, with total motion held fixed, sets the pan
 direction in 38--40 of 40 held-out cases, including on prompts with no camera words.
@@ -91,7 +93,8 @@ three questions. Figure~\ref{fig:teaser} shows two examples of what the resultin
 
 The first question is \emph{where and when} a speed vector should be added. We map which blocks and which
 denoising steps change speed (Section~\ref{sec:where}) and find that speed is set in steps 0--5 of 20. The speed direction is most readable in blocks 3--9 at step 0, yet adding it works best in blocks 15--24.
-A single vector shared by all steps does as well as one vector per step.
+A single vector shared by all steps does as well as one vector per step. On CogVideoX-2B the timing is the same,
+but the choice of block hardly matters (Section~\ref{sec:cogx}).
 
 The second question is \emph{how far} one can push, given that large pushes break videos. We adapt activation
 capping~\citep{assistantaxis2026} to diffusion, so that each token's projection on the steering direction is moved
@@ -113,10 +116,10 @@ and on 81-frame clips.
 
 Our contributions are as follows:
 \begin{itemize}\setlength\itemsep{0pt}
-\item We provide a block $\times$ step map of where speed can be steered in Wan2.1, together with a matched-motion
-protocol for comparing steering methods and prompt edits.
+\item We provide a block $\times$ step map of where speed can be steered in Wan2.1 and CogVideoX-2B, together
+with a matched-motion protocol for comparing steering methods and prompt edits.
 \item We show that steering preserves the scene better than prompt edits at matched speed, on both template and
-VBench prompts and at 17, 33 and 81 frames.
+VBench prompts and at 17, 33 and 81 frames, and that steering the early steps does so on a second model family.
 \item We adapt range-capped steering to diffusion and report a negative result at matched motion, along with a
 positive one when the cap is used as a limiter.
 \item We propose outcome-labelled regression vectors, which steer an attribute that the model does not follow in
@@ -175,7 +178,8 @@ a strength.
 blocks (30 for the 1.3B model and 40 for the 14B), which read the prompt through cross-attention. We generate at
 $480\times832$ with 20 UniPC steps, flow shift 3 and guidance scale 5. Under classifier-free guidance, each step
 runs the model once on the prompt (the conditional pass) and once on a negative prompt (the unconditional pass).
-Unless stated otherwise, clips have 17 frames. We also test 33 and 81 frames.
+Unless stated otherwise, clips have 17 frames. We also test 33 and 81 frames, and in Section~\ref{sec:cogx} we
+repeat the speed experiments on CogVideoX-2B.
 
 \textbf{Prompt-contrast vectors.} For a given attribute, we write pairs of prompts that differ only in that
 attribute. For speed we use 60 pairs such as ``a horse \emph{galloping at full speed}/\emph{walking slowly} across
@@ -407,24 +411,66 @@ outcome to learn from. We did not retry these attributes at 81 frames.
 Figure~\ref{fig:where}b. The early steps dominate at every depth, although the change per unit $\alpha$ is about
 2--3 times smaller (Appendix~\ref{app:14b}). We did not run the matched-speed comparison on this model.
 
+\section{A Second Model Family: CogVideoX-2B}
+\label{sec:cogx}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_cogx.pdf}
+\caption{Speed on CogVideoX-2B. (a) Median ratio of motion to the unsteered video at $\alpha=0.25$, for each block
+group and step window (8 screening prompts, 1 seed). (b) Scene change of steering (blocks 15--19, plain addition)
+minus that of the prompt edit, at the speed the edit reached (22 held-out prompts $\times$ 2 seeds, 95\% intervals
+over prompts). (c) Broken videos against strength on the same prompts, for addition and the cap.}
+\label{fig:cogx}
+\end{figure*}
+
+To see whether our findings depend on the design of Wan2.1, we repeated the speed experiments on
+CogVideoX-2B~\citep{cogvideox2025}. This model differs from Wan2.1 in the respects that seem most relevant here. It
+passes text and video tokens through the same attention layers instead of reading the prompt by cross-attention,
+encodes the prompt with T5 and samples with DDIM. We generate 25 frames at $480\times720$ and record a new speed
+vector from the same 60 prompt pairs (Appendix~\ref{app:settings}). Its 30 blocks fall into the same block groups
+as those of Wan2.1-1.3B. A dose test showed that it needs about half the push, so we halved all strengths.
+
+\textbf{When and where.} The timing is the same as on Wan2.1 (Figure~\ref{fig:cogx}a). Steering steps 10--30\%
+multiplies motion by 2.2 at $\alpha=0.25$ and by 0.37 at $\alpha=-0.25$ (medians over block groups and prompts),
+whereas steering steps 30--100\% changes it by 21\% at most. Depth matters much less on this model. All six block
+groups give between 2.1 and 2.4 times the unsteered motion, while on Wan2.1 blocks 15--24 stood out. The video at
+$+0.25$ was faster than the one at $-0.25$ in 238 of 240 scene pairs. Slowing down also works here. At
+$\alpha=-0.25$ on steps 10--30\%, the held-out videos keep a median of 0.44 of their unsteered motion.
+
+\textbf{Steering versus the prompt edit.} CogVideoX-2B follows speed words much better than Wan2.1 does. On the 22
+held-out prompts and 2 seeds, ``very fast'' sped up 37 of 44 videos and ``very slowly'' slowed down 40 of 44. Even
+so, steering on steps 10--30\% keeps the scene closer to the unsteered video at the speed the edit reached
+(Figure~\ref{fig:cogx}b). LPIPS is lower by 0.069 [0.032, 0.106] against ``very fast'' and by 0.111 [0.042, 0.189]
+against ``very slowly''. DINO similarity is higher by 0.08 in both cases. The gap is somewhat smaller than on
+Wan2.1. Steering all steps, in contrast, is no longer distinguishable from the prompt edit in LPIPS, although its
+DINO similarity is still higher by 0.07--0.08. The choice of steps therefore matters more on this model than on
+Wan2.1. In every setting we tested, the video at $+\alpha$ was faster than at $-\alpha$ in all 44 scene pairs.
+
+\textbf{Capping.} The cap behaves as it does on Wan2.1. At matched motion it cannot be told apart from addition,
+with all differences in LPIPS within 0.014. When the strength is set too high, it breaks far fewer videos
+(Figure~\ref{fig:cogx}c). On steps 10--30\% at $\alpha=1$, 27\% of capped videos are broken against 68\% with
+addition, and on all steps at $\alpha=0.5$ the figures are 52\% and 84\%.
+
 \section{Limitations}
 
-Our study has several limitations. First, all results are on a single model family, Wan2.1. We have not
-tested whether the map and the pan result hold for other architectures, such as models with joint text--video
-attention. Second, we rely on automatic metrics only: ``faster'' is measured by optical flow and ``same scene'' by LPIPS and
+Our study has several limitations. First, only the speed results were repeated on a second model family,
+CogVideoX-2B, and there only with 25-frame clips and template prompts. The pan result, the VBench prompts and the
+long clips were tested on Wan2.1 alone. Second, we rely on automatic metrics only: ``faster'' is measured by optical flow and ``same scene'' by LPIPS and
 DINO. We ran no human study. Third, speed is entangled with the camera. Wan2.1 expresses ``fast''
 partly as camera panning with motion blur, under both steering and prompt edits (subject and camera motion split
 alike at matched total motion). A pure subject-speed control would therefore require an outcome-labelled vector
-with camera motion held fixed. Fourth, slowing down has little room, since most unsteered videos barely move to begin with. Fifth,
+with camera motion held fixed. Fourth, on Wan2.1 slowing down has little room, since most unsteered videos barely move to begin with. Fifth,
 the 81-frame results use vectors recorded at 17 frames, 10 prompts and one seed, and neither the cap nor the 14B
 was tested at that length. Finally, we do not compare with learned sliders such as TokenDial. The strength is
-also not calibrated across settings, as the same $\alpha$ pushes differently at other clip lengths and model sizes.
+also not calibrated across settings, as the same $\alpha$ pushes differently at other clip lengths, model sizes
+and model families.
 
 \section{Conclusion}
 
 We have shown that motion in a video diffusion transformer can be steered with plain activation vectors, provided
 that they are applied at the right time and built from the right contrast. For speed, the right time is the first
-30\% of denoising. For attributes that the model does not follow in text, we found it necessary to contrast what
+30\% of denoising, on both Wan2.1 and CogVideoX-2B. For attributes that the model does not follow in text, we found it necessary to contrast what
 the model actually did instead of what it was asked to do. With these two ingredients, steering offers a
 continuous control that leaves the rest of the scene largely in place, which prompt edits do not provide. Capping the push to the natural range did not make steering better in our experiments. It did, however, make
 over-steering much less harmful. We leave a subject-speed control and a human evaluation to future work.
@@ -577,10 +623,14 @@ own suffixes ``, pan left'' and ``, pan right''. All prompt files are in the cod
 \textbf{Generation.} We run Wan2.1 at $480\times832$ with 20 UniPC steps, flow shift 3, guidance scale 5 and 16 fps,
 and generate 17 frames unless stated otherwise. The negative prompt is Wan's usual English one with its motion words (``static'', ``still
 picture'', ``walking backwards'') removed, so that it does not push every video toward motion. The 1.3B
-transformer runs in fp16 and the 14B in bf16.
+transformer runs in fp16 and the 14B in bf16. We run CogVideoX-2B in fp16 at $480\times720$ with 25 DDIM steps
+(half its default of 50), guidance scale 6, an empty negative prompt and 8 fps, and generate 25 frames. Its speed
+vector comes from the same 60 contrast pairs with 2 seeds, and its range limits from 40 unsteered runs. The
+CogVideoX screening uses prompts 0--7 with 1 seed and the confirmation prompts 8--29 with 2 seeds, as on Wan2.1.
 
-\textbf{Compute.} The experiments comprise about 15{,}700 videos. On a Kaggle T4 a 17-frame 1.3B video takes about 2.0 minutes including
+\textbf{Compute.} The experiments comprise about 18{,}300 scored videos, 16{,}100 of them from Wan2.1 and
+2{,}100 from CogVideoX-2B. On a Kaggle T4 a 17-frame 1.3B video takes about 2.0 minutes including
 scoring, 9.5 minutes at 49 frames and 21.5 minutes at 81 frames. On an A100 a 17-frame video takes 19--29 s on the
-1.3B and 66 s on the 14B.
+1.3B and 66 s on the 14B. A 25-frame CogVideoX-2B video takes about 3.4 minutes on a T4, including scoring.
 
 \end{document}
