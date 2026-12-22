@@ -429,14 +429,15 @@ CogVideoX-2B~\citep{cogvideox2025}. This model differs from Wan2.1 in the respec
 passes text and video tokens through the same attention layers instead of reading the prompt by cross-attention,
 encodes the prompt with T5 and samples with DDIM. We generate 25 frames at $480\times720$ and record a new speed
 vector from the same 60 prompt pairs (Appendix~\ref{app:settings}). Its 30 blocks fall into the same block groups
-as those of Wan2.1-1.3B. A dose test showed that it needs about half the push, so we halved all strengths.
+as those of Wan2.1-1.3B. A dose test showed that it needs about half the push, so we halved all strengths
+(Appendix~\ref{app:cogx}, which also gives the full tables).
 
 \textbf{When and where.} The timing is the same as on Wan2.1 (Figure~\ref{fig:cogx}a). Steering steps 10--30\%
 multiplies motion by 2.2 at $\alpha=0.25$ and by 0.37 at $\alpha=-0.25$ (medians over block groups and prompts),
 whereas steering steps 30--100\% changes it by 21\% at most. Depth matters much less on this model. All six block
 groups give between 2.1 and 2.4 times the unsteered motion, while on Wan2.1 blocks 15--24 stood out. The video at
 $+0.25$ was faster than the one at $-0.25$ in 238 of 240 scene pairs. Slowing down also works here. At
-$\alpha=-0.25$ on steps 10--30\%, the held-out videos keep a median of 0.44 of their unsteered motion.
+$\alpha=-0.25$ on steps 10--30\%, the held-out videos keep a median of 0.43 of their unsteered motion.
 
 \textbf{Steering versus the prompt edit.} CogVideoX-2B follows speed words much better than Wan2.1 does. On the 22
 held-out prompts and 2 seeds, ``very fast'' sped up 37 of 44 videos and ``very slowly'' slowed down 40 of 44. Even
@@ -604,6 +605,56 @@ steps & 14B, $\alpha=-0.5$ & 14B, $\alpha=+0.5$ & 14B, $\alpha=+1$ & 1.3B, $\alp
 all & $-0.11$ to $-0.13$ & $+1.39$ to $+3.35$ & $+1.84$ to $+6.26$ & $+1.87$ to $+4.75$ \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\section{CogVideoX-2B}
+\label{app:cogx}
+\textbf{Vector and strength.} The speed vector comes from 240 recorded runs (the 60 contrast pairs, 2 seeds and
+both sides), with 48 pairs for training and 12 held out. Its held-out pair accuracy averages 0.86 over all sites and
+is 1.00 at step 0 in 12 of the first 14 blocks. As on Wan2.1, the direction is therefore easiest to read early and
+in shallow blocks. In a dose test on two prompts (blocks 15--19, steps 10--30\%), $\alpha=+0.5$ sped up both
+videos with DINO similarity 0.82 and 0.73, $\alpha=+2$ destroyed both scenes (DINO 0.12 and 0.02), and $\alpha=-1$
+nearly froze them (motion 0.13 in both, from 2.50 and 3.37). We therefore used half of the strengths we had used
+on Wan2.1.
+
+\textbf{Screening and confirmation.} Table~\ref{tab:cogxmap} gives the screening by step window, and
+Table~\ref{tab:cogxsteer} the held-out confirmation at every strength. Tables~\ref{tab:cogxprompt}
+and~\ref{tab:cogxcap} give the matched-motion comparisons with the prompt edits and between the cap and plain
+addition. The two prompt edits moved speed the intended way in 37 and 40 of 44 videos, with median motion ratios of
+2.51 for ``very fast'' and 0.47 for ``very slowly''.
+\begin{table}[H]
+\caption{CogVideoX-2B screening by step window: median ratio of motion to the unsteered video and share of broken
+videos, over the 6 block groups and 8 screening prompts (48 videos per cell, seed 0, plain addition).}
+\label{tab:cogxmap}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/cogx_map.tex}
+\end{table}
+\begin{table}[H]
+\caption{CogVideoX-2B confirmation (blocks 15--19, 22 held-out prompts $\times$ 2 seeds, 44 videos per cell): median
+ratio of motion to the unsteered video and share of broken videos, for plain addition / the cap.}
+\label{tab:cogxsteer}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/cogx_steer.tex}
+\end{table}
+\begin{table}[H]
+\caption{CogVideoX-2B: steering minus the prompt edit at the prompt's own speed (blocks 15--19; $n$ = prompts where
+the edit moved speed the intended way and steering reaches that speed). Negative $\Delta$LPIPS and positive
+$\Delta$DINO favour steering. Mean and 95\% bootstrap interval over prompts; bold where it excludes 0.}
+\label{tab:cogxprompt}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\input{tables/cogx_prompt.tex}
+\end{table}
+\begin{table}[H]
+\caption{CogVideoX-2B: cap minus plain addition at matched motion (blocks 15--19; $n$ = prompts where both reach
+the target). Targets are the unsteered motion plus a fixed amount (\% of frame width per frame) or minus a share of
+it. Negative $\Delta$warp and $\Delta$LPIPS and positive $\Delta$DINO favour the cap.}
+\label{tab:cogxcap}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/cogx_cap.tex}
 \end{table}
 
 \section{Prompts, Settings and Compute}
