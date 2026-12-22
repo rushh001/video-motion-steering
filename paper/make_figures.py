@@ -324,8 +324,133 @@ def fig_both() -> None:
     save(fig, "fig_both")
 
 
+# --- Figure: the second model family, CogVideoX-2B -----------------------------------------------------------------
+
+def fig_cogx(screen: str = "cogx_screening", confirm: str = "cogx_confirm", name: str = "fig_cogx",
+             map_alpha: float = 0.25) -> None:
+    """(a) where and when, as the median motion ratio to the unsteered video (its unsteered clips move from 0.3 to 12,
+    so a mean difference is one scene's); (b) steering against the prompt edit at matched speed; (c) the cap."""
+    analyze.TARGET = analyze.Target()
+    scr = results(screen)
+    st = scr[scr["kind"] == "steer"].copy()
+    st["ratio"] = st["motion"] / st["motion_base"]
+    windows = ["0.0-0.1", "0.1-0.3", "0.3-0.6", "0.6-1.0"]
+    groups = sorted(st["layers"].unique())
+    grid = st[st["alpha"] == map_alpha].groupby(["layers", "window"])["ratio"].median().unstack()[windows].loc[groups]
+    num = NUMBERS.setdefault("cogx", {})
+    num["map_n_prompts"] = int(st["prompt_id"].nunique())
+    num["map_videos"] = int(len(scr))
+    for alpha, g in st.groupby("alpha"):
+        t = g.groupby(["layers", "window"])["ratio"].median().unstack()
+        num.setdefault("map_median_ratio", {})[f"{alpha:g}"] = {r: {w: round(float(t.loc[r, w]), 2) for w in t.columns}
+                                                               for r in t.index}
+        bw = g.groupby("window")["ratio"].median()
+        num.setdefault("ratio_by_window", {})[f"{alpha:g}"] = {w: round(float(v), 2) for w, v in bw.items()}
+        s = g.assign(broken=broken(g)).groupby("window")["broken"].mean()
+        num.setdefault("broken_by_window", {})[f"{alpha:g}"] = {w: round(float(v), 2) for w, v in s.items()}
+    pair = st[st["alpha"].isin([-map_alpha, map_alpha])].pivot_table(index=["layers", "window", "prompt_id", "seed"],
+                                                                      columns="alpha", values="motion").dropna()
+    up = (pair[map_alpha] > pair[-map_alpha]).groupby(level=["layers", "window"]).agg(["sum", "size"])
+    num["plus_faster_than_minus"] = {"cells": len(up), "cells_all_scenes": int((up["sum"] == up["size"]).sum()),
+                                     "scenes": int(up["sum"].sum()), "of": int(up["size"].sum())}
+
+    df = results(confirm)
+    edits = df[df["kind"].isin(["prompt_pos", "prompt_neg"])]
+    for kind, sgn in [("prompt_pos", 1), ("prompt_neg", -1)]:
+        e = edits[edits["kind"] == kind]
+        num.setdefault("prompt_edit_worked", {})[kind] = f"{int((sgn * e['d_motion'] > 0).sum())}/{len(e)}"
+    s = df[df["kind"] == "steer"].copy()
+    s["broken"] = broken(s)
+    for (plc, fam, alpha), g in s.groupby(["place", "family", "alpha"]):
+        r = num.setdefault("steer", {}).setdefault(plc, {}).setdefault(fam, {})
+        r[f"{alpha:g}"] = {"intended": f"{int((np.sign(alpha) * g['d_motion'] > 0).sum())}/{len(g)}",
+                           "median_ratio": round(float((g["motion"] / g["motion_base"]).median()), 2),
+                           "dino": round(float(g["dino_cos"].mean()), 2),
+                           "broken_pct": [round(100 * float(v), 1)
+                                          for v in bootstrap_ci(g["broken"].astype(float), groups=g["prompt_id"])]}
+    pm = prompt_matched(df)
+    rows = []
+    for fam in sorted(pm["family"].unique()) if len(pm) else []:
+        for edit in ("prompt_pos", "prompt_neg"):
+            for plc, plabel in PLACES:
+                g = pm[(pm["family"] == fam) & (pm["edit"] == edit) & (pm["place"] == plc)]
+                n = g["prompt_id"].nunique()
+                if n < 3:
+                    continue
+                r = {"family": fam, "edit": edit, "place": plabel, "n": n}
+                for metric in ("lpips_mean", "dino_cos", "warp_err", "clip"):
+                    r[metric] = [round(v, 4) for v in bootstrap_ci(g[metric], groups=g["prompt_id"])]
+                rows.append(r)
+    num["matched"] = rows
+
+    fig = plt.figure(figsize=(7.0, 2.1))   # explicit boxes: (b) needs room for its row names, (c) is a pair
+    ax = [fig.add_axes([x, 0.30, w, 0.58]) for x, w in [(0.065, 0.20), (0.40, 0.185), (0.665, 0.15), (0.84, 0.15)]]
+    a = ax[0]
+    a.imshow(np.log2(grid.to_numpy()), origin="lower", aspect="auto", cmap=SEQ, vmin=0)
+    top = np.nanmax(np.log2(grid.to_numpy()))
+    for i in range(grid.shape[0]):
+        for j in range(grid.shape[1]):
+            v = grid.iat[i, j]
+            a.text(j, i, f"{v:.1f}×", ha="center", va="center", fontsize=6.5, color="white" if np.log2(v) > 0.6 * top else INK)
+    a.set_xticks(range(4), ["0–10%", "10–30%", "30–60%", "60–100%"], rotation=30, ha="right")
+    a.set_yticks(range(len(groups)), [g[1:].replace("-", "–") for g in groups])
+    a.set_xlabel("steps steered")
+    a.set_ylabel("blocks", labelpad=1)
+    a.set_title(f"(a) Motion ratio, α = {map_alpha:g}", loc="left")
+
+    # (b): one colour, rows named on the axis (in (c) the two colours are the two methods)
+    a = ax[1]
+    ys, labels = [], []
+    for i, edit in enumerate(["prompt_pos", "prompt_neg"]):
+        for k, plabel in enumerate(["steps 10–30%", "all steps"]):
+            y = -1.75 * i - 0.6 * k
+            ys.append(y); labels.append(plabel)
+            r = [x for x in rows if x["family"] == "add" and x["edit"] == edit and x["place"] == plabel]
+            if not r:
+                a.text(0, y, "too few matched ", va="center", ha="right", fontsize=6.5, color=MUTED)
+                continue
+            m, lo, hi = r[0]["lpips_mean"]
+            a.errorbar(m, y, xerr=[[m - lo], [hi - m]], fmt="o", ms=4.5, color=BLUE, ecolor=BLUE, elinewidth=1.4,
+                       mec="white", mew=0.6)
+            a.annotate(f"n = {r[0]['n']}", (max(hi, 0), y), xytext=(5, 0), textcoords="offset points", va="center",
+                       fontsize=6.5, color=MUTED)
+        a.text(0.0, -1.75 * i + 0.5, "against “very fast”" if edit == "prompt_pos" else "against “very slowly”",
+               transform=a.get_yaxis_transform(), va="center", ha="left", fontsize=7.5, color=INK)
+    a.axvline(0, color=MUTED, lw=0.8)
+    a.set_yticks(ys, labels)
+    a.tick_params(axis="y", length=0)
+    a.spines["left"].set_visible(False)
+    a.set_ylim(-2.85, 0.95)
+    lo_all = min([x["lpips_mean"][1] for x in rows if x["family"] == "add"] + [-0.1])
+    hi_all = max([x["lpips_mean"][2] for x in rows if x["family"] == "add"] + [0.0])
+    a.set_xlim(lo_all - 0.03, hi_all + 0.1)
+    a.xaxis.grid(True); a.set_axisbelow(True)
+    a.set_xlabel("ΔLPIPS, steering − prompt edit")
+    a.set_title("(b) Scene change at matched speed", loc="left", x=-0.52)
+
+    pos = s[(s["alpha"] > 0) & s["family"].isin(["add", "cap"])]
+    for a, (plc, title) in zip(ax[2:], PLACES):
+        for fam, colour, label in [("add", ORANGE, "addition"), ("cap", BLUE, "range-capped")]:
+            g = pos[(pos["place"] == plc) & (pos["family"] == fam)]
+            stats = {al: bootstrap_ci(h["broken"].astype(float), groups=h["prompt_id"]) for al, h in g.groupby("alpha")}
+            if not stats:
+                continue
+            al = sorted(stats)
+            m, lo, hi = (100 * np.array([stats[k][i] for k in al]) for i in range(3))
+            xs = np.arange(len(al))
+            a.fill_between(xs, lo, hi, color=colour, alpha=0.15, lw=0)
+            a.plot(xs, m, "-o", color=colour, ms=3.5, mec="white", mew=0.6, label=label)
+            a.set_xticks(xs, [f"{k:g}" for k in al])
+        a.set(xlabel=f"strength α\n({title})", ylim=(-4, 104))
+        a.yaxis.grid(True); a.set_axisbelow(True)
+    ax[2].set_title("(c) Broken videos (%)", loc="left")
+    ax[3].set_yticklabels([])
+    ax[2].legend(frameon=False, loc="upper left", handlelength=1.2, borderpad=0.1, borderaxespad=0.2)
+    save(fig, name)
+
+
 def main() -> None:
-    for f in (fig_where_when, fig_matched, fig_cap, fig_pan, fig_both):
+    for f in (fig_where_when, fig_matched, fig_cap, fig_pan, fig_both, fig_cogx):
         f()
     (ROOT / "paper" / "numbers.json").write_text(json.dumps(NUMBERS, indent=1, default=float) + "\n", encoding="utf-8")
     print("wrote numbers.json")

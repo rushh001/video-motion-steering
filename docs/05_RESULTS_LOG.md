@@ -10,6 +10,42 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 22 Dec 2026: CogVideoX-2B held-out confirmation: steps 10–30% beat the prompt edit at the same speed, and the cap cuts broken videos (kernels `vms-cogx-confirm-a…f`, accounts 2, 4 and 3)
+
+- **Design:** `configs/cogx_confirm.yaml`. Held-out prompts 08–29 × seeds 0 and 1, blocks 15–19 on steps 10–30% (place A) and on all steps (place B), addition and cap, α {−0.5, −0.25, −0.125, +0.125, +0.25, +0.5, +1}, both prompt edits. 1,364 videos; all six kernels ended ok; no duplicate keys and no non-finite values. Unsteered motion runs from 0.12 to 10.55 (median 1.84), so ratios again.
+- **Direction:** in both places and with both methods, the video at +α is faster than the one at −α in 44 of 44 scenes at ±0.125, ±0.25 and ±0.5 (sign test p ≈ 1e-13). Against the unsteered video, ±0.125 and ±0.25 move speed the intended way in 42–44 of 44.
+- **Median motion ratio to the unsteered video, addition (cap), and broken videos:**
+
+  | α | Steps 10–30% | Broken | All steps | Broken |
+  |---|---|---|---|---|
+  | −0.5 | 0.19 (0.21) | 9% (7%) | 0.05 (0.06) | 23% (20%) |
+  | −0.25 | 0.44 (0.44) | 0% (0%) | 0.21 (0.23) | 11% (9%) |
+  | −0.125 | 0.66 (0.66) | 0% (0%) | 0.46 (0.47) | 2% (2%) |
+  | +0.125 | 1.28 (1.27) | 0% (0%) | 2.00 (1.88) | 7% (5%) |
+  | +0.25 | 1.71 (1.70) | 5% (5%) | 3.59 (2.93) | 32% (25%) |
+  | +0.5 | 2.87 (2.14) | 25% (20%) | 7.16 (5.21) | 84% (52%) |
+  | +1 | 7.27 (3.92) | 68% (27%) | 13.9 (10.1) | 100% (80%) |
+
+- **Prompt edits:** "very fast" moved speed the intended way in 37 of 44 (median ratio 2.51), "very slowly" in 40 of 44 (0.47). On Wan they managed 36 and 21 of 44. CogVideoX's T5 encoder reads these words; Wan's barely does when slowing down.
+- **Steering against the prompt edit at the prompt's own speed** (steering minus edit, plain addition, mean and 95% bootstrap interval; negative ΔLPIPS and positive ΔDINO favour steering):
+
+  | Edit | Place | n | ΔLPIPS | ΔDINO | Wan ΔLPIPS |
+  |---|---|---|---|---|---|
+  | "very fast" | steps 10–30% | 18 | −0.069 [−0.106, −0.032] | +0.082 [0.017, 0.164] | −0.106 |
+  | "very fast" | all steps | 21 | −0.042 [−0.108, 0.023] | +0.078 [0.006, 0.158] | −0.188 |
+  | "very slowly" | steps 10–30% | 19 | −0.111 [−0.189, −0.042] | +0.081 [0.043, 0.117] | −0.131 |
+  | "very slowly" | all steps | 21 | −0.010 [−0.089, 0.067] | +0.070 [0.031, 0.104] | −0.130 |
+
+  Warping error is 0.002–0.008 higher with steering (all steps against "very fast": +0.008 [0.002, 0.014]). The cap gives the same picture (steps 10–30%: −0.066 and −0.116).
+- **Cap against addition at the same motion:** no difference worth the name. ΔLPIPS stays within ±0.014 and most intervals cross zero; at +2 on steps 10–30% the cap is slightly worse (+0.012 [0.004, 0.021]).
+- **What this shows:**
+  - **Steering on steps 10–30% changes the scene less than the prompt edit at the same speed, in both directions, on a second model family.** Toward "very fast" the gap is smaller than on Wan (−0.07 against −0.11).
+  - **The window matters more on CogVideoX.** Steering all steps no longer beats the prompt edit on LPIPS (both intervals cross zero), though DINO still favours it. On Wan both places beat the edit.
+  - **The cap does the same job as on Wan:** nothing at matched motion, fewer broken videos when over-dialled (steps 10–30% at +1: 68% to 27%; all steps at +0.5: 84% to 52%).
+  - **The screening's flat spot does not hold.** With blocks 15–19 on held-out prompts the ratio keeps rising (1.71, 2.87, 7.27 at +0.25, +0.5, +1). The 17 Dec "saturation" came from the median over all six block groups (blocks 15–19 alone went 2.19 to 2.49 there). Do not claim it.
+  - **The case for steering on this model** is the smaller scene change at a matched speed and a continuous dial, not that the prompt edit fails.
+- **Not started:** pan on CogVideoX (account 3). Nothing ran on Kaggle between 18 and 22 Dec.
+
 ## 17 Dec 2026: CogVideoX-2B where and when: the early steps again, and depth barely matters (kernels `vms-cogx-screen-a/-b/-c/-a3`, `vms-cogx-calib`)
 
 - **Design:** `configs/cogx_screening.yaml`, the Wan screening grid at half the strengths. 8 prompts (eval 00–07), seed 0, plain addition, 6 block groups × 5 step windows × α {−0.25, +0.25, +0.5}, plus the unsteered video and both prompt edits: 744 videos, about 206 s each on a T4, none non-finite.
