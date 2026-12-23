@@ -10,6 +10,34 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 23 Dec 2026: CogVideoX-2B pan step-window screen: steps 10–30% order the pan in 6 of 6 scenes, but only at α ±4 (kernels `vms-cogx-pan-screen-a/-b`, account 3)
+
+**Design.** `configs/cogx_pan_screening.yaml`, scenes 2–7, one seed, 162 videos:
+- regression vector, blocks 15–19, add;
+- four step windows at 25 steps: 0–10% = steps 0–1, 10–30% = 2–7, 30–60% = 8–14, 60–100% = 15–24;
+- α ±1, ±2, ±4.
+
+Unsteered cam_dx (+ = pans left) per scene: −3.04, +1.86, 0.00, −5.24, +1.91, +3.28.
+
+**Results.** "Order" counts scenes where cam_dx at +α is above cam_dx at −α. "Shift" is the median of (cam_dx at +α) − (cam_dx at −α). DINO is over the 12 videos (6 scenes × ±α).
+
+| Window | α | Order | Shift | Min DINO | Mean DINO | Broken |
+|---|---|---|---|---|---|---|
+| 0–10% | 1 / 2 / 4 | 5 / 3 / 4 of 6 | 0.02 / 0.02 / 0.10 | 0.67 at ±4 | 0.83 at ±4 | 0 |
+| 10–30% | 1 / 2 / 4 | 6 / 5 / 6 of 6 | 0.08 / 0.51 / 2.42 | 0.57 at ±4 | 0.72 at ±4 | 0 |
+| 30–60% | 1 / 2 / 4 | 6 / 6 / 6 of 6 | 0.05 / 0.11 / 1.30 | 0.43 at ±4 | 0.76 at ±4 | 1 at ±4 |
+| 60–100% | 1 / 2 / 4 | 5 / 6 / 6 of 6 | 0.03 / 0.14 / 2.19 | 0.28 at ±4 | 0.69 at ±4 | 1 at ±2, 3 at ±4 |
+
+- **Flips of direction at ±4.** Steps 10–30% flipped scenes 02 (−3.0 → +5.3), 05 (−5.2 → +0.7) and 06 (+1.9 → −1.6). Steps 60–100% flipped 03, 06 and 07 toward the right, but with more broken videos.
+- **Prompt edits.** "… to the left" minus "… to the right" was positive in 4 of 6 scenes (+4.2, +1.5, +1.1, +2.4), about zero in one (+0.01) and negative in one (−0.14). Both edits mostly cut the pan toward zero, and each flipped two scenes.
+
+**What this shows (6 scenes, 1 seed: screening):**
+- On CogVideoX the pan responds at the same place as speed, steps 10–30%. It needs a far larger push: about ±4, against ±0.25–0.5 for speed. Steps 0–10% do not order it.
+- The vector reads the direction best at steps 8–16, yet steering those steps (30–60%) does less. Where a direction is easiest to read is not where steering works.
+- On the dose test's scene 01, ±2 on steps 10–30% had looked weak; ±4 is the working strength.
+
+**Next.** The held-out test `configs/cogx_pan_reg_confirm.yaml`: scenes 8–19 × 2 seeds, steps 10–30%, α ±2/4/6, plus both prompt edits, 216 videos. It runs as kernels `vms-cogx-pan-confirm-a/-b` (account 3, `--source cogx-pan-vec`) and `-c/-d` (account 4, `--state vms-state-cogxpan`), `--split k/4`, started 23 Dec about 17:35 IST.
+
 ## 23 Dec 2026: CogVideoX-2B pan: recordings, vectors and dose test. Steps 10–30% barely move the camera; the direction is read at steps 8–16 (kernels `vms-cogx-pan-rec-a/-b`, `vms-cogx-pan-vec`, account 3)
 
 **Recordings.** There were 30 scenes × 8 seeds of "<scene>, the camera pans quickly" (`configs/cogx_pan.yaml`), 240 runs. At the 0.2 margin, 100 pan left and 116 pan right, with 24 unlabelled. Mean |cam_dx| is 1.9.
