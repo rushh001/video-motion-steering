@@ -253,6 +253,17 @@ STAGES = {
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_pan_dose.yaml"],
         ["-m", "steer.analyze", "--config", "configs/cogx_pan_dose.yaml"],
     ]},
+    # When is the pan set on CogVideoX: four step windows on blocks 15-19 (--source cogx-pan-vec; --split k/K).
+    "cogx-pan-screen": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_pan_screening.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/cogx_pan_screening.yaml"],
+    ]},
+    # Pan on held-out scenes against the prompt edits (--source cogx-pan-vec on its account, --state elsewhere;
+    # --split k/K over kernels).
+    "cogx-pan-confirm": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_pan_reg_confirm.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/cogx_pan_reg_confirm.yaml"],
+    ]},
 }
 
 

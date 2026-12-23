@@ -10,6 +10,40 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 23 Dec 2026: CogVideoX-2B pan: recordings, vectors and dose test. Steps 10–30% barely move the camera; the direction is read at steps 8–16 (kernels `vms-cogx-pan-rec-a/-b`, `vms-cogx-pan-vec`, account 3)
+
+**Recordings.** There were 30 scenes × 8 seeds of "<scene>, the camera pans quickly" (`configs/cogx_pan.yaml`), 240 runs. At the 0.2 margin, 100 pan left and 116 pan right, with 24 unlabelled. Mean |cam_dx| is 1.9.
+
+**Vectors.**
+
+| Vector | Held-out sign accuracy (mean / best) | Held-out correlation with cam_dx (mean / best) |
+|---|---|---|
+| Two-group (diff) | 0.83 / 1.00 | 0.52 / 0.84 |
+| Regression with motion held fixed | 0.78 / 1.00 | 0.61 / 0.94 |
+
+- For the regression vector, the held-out leak into motion is mean |r| 0.36.
+- For both vectors the cleanest sites are steps 8–16 of 25, in blocks 13, 17 and 19. For speed on this model, step 0 was the cleanest.
+
+**Dose test.** This is `configs/cogx_pan_dose.yaml`: scenes 0–1, one seed, blocks 15–19, add, with the regression vector.
+
+| | Scene 00 (church) cam_dx | Scene 01 (lagoon) cam_dx |
+|---|---|---|
+| Unsteered | −0.47 | +2.31 |
+| Steps 10–30%, α −2 … +2 | −0.56 … −0.45 | +1.43 … +2.78 (monotonic) |
+| All steps, α −1 | −0.55 (DINO 0.45, broken) | −1.25 (flipped, DINO 0.88) |
+| All steps, α +2 | −0.43 (motion 3.0, DINO 0.35) | +5.21 (DINO 0.63) |
+| "… to the left" | +0.25 (DINO 0.34) | +1.58 |
+| "… to the right" | −0.09 (DINO 0.39) | +1.35 |
+
+**What this shows (2 scenes, 1 seed: pilot):**
+- Steps 10–30% (steps 2–7) move the pan the right way but too little to flip it. Over all steps the vector flips the lagoon at α −1.
+- The church barely pans to begin with, and steering does not change that.
+- The direction words in the prompt went the intended way in only 1 of 2 scenes each, and on the church they changed the scene (DINO 0.34–0.39).
+
+**Change of plan.** The plan had been no screening and a held-out test at steps 10–30%. Instead:
+- A step-window screen on scenes 2–7 (`configs/cogx_pan_screening.yaml`: windows 0–10%, 10–30%, 30–60%, 60–100%, α ±1/2/4, 162 videos, kernels `vms-cogx-pan-screen-a/-b`, started 23 Dec about 13:45 IST).
+- Then the held-out test on scenes 8–19 × 2 seeds (`configs/cogx_pan_reg_confirm.yaml`, 168 videos), with the window and strengths taken from the screen.
+
 ## 22 Dec 2026: CogVideoX-2B held-out confirmation: steps 10–30% beat the prompt edit at the same speed, and the cap cuts broken videos (kernels `vms-cogx-confirm-a…f`, accounts 2, 4 and 3)
 
 - **Design:** `configs/cogx_confirm.yaml`. Held-out prompts 08–29 × seeds 0 and 1, blocks 15–19 on steps 10–30% (place A) and on all steps (place B), addition and cap, α {−0.5, −0.25, −0.125, +0.125, +0.25, +0.5, +1}, both prompt edits. 1,364 videos; all six kernels ended ok; no duplicate keys and no non-finite values. Unsteered motion runs from 0.12 to 10.55 (median 1.84), so ratios again.

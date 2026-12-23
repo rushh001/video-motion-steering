@@ -1,0 +1,18 @@
+# CogVideoX-2B pan test on held-out scenes: the Wan pan confirmation (configs/pan_reg_confirm.yaml) on a second model
+# family, with the regression vector (configs/cogx_pan_reg.yaml), against the prompt edits "... to the left / right".
+# Scenes 8-19 of prompts/eval_pan.json: the dose test (scenes 0-1) and the step-window screening
+# (configs/cogx_pan_screening.yaml, scenes 2-7) chose the place and the strengths, so none of these scenes chose anything.
+# 12 scenes x 2 seeds x (1 + 4 alphas + 2 prompt edits) = 168 videos, about 200 s each on a T4.
+base: cogx_pan_reg.yaml
+name: cogx_pan_reg_confirm
+
+sweep:
+  n_prompts: 12
+  prompt_offset: 8
+  seeds: [0, 1]
+  methods: [add]
+  # PROVISIONAL: window and strengths are set from the screening (23 Dec 2026).
+  alphas: [-2.0, -1.0, 1.0, 2.0]
+  configs:
+    - {layers: [15, 16, 17, 18, 19], window: [0.3, 0.6]}
+  baselines: [prompt_pos, prompt_neg]
