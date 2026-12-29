@@ -10,6 +10,48 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 29 Dec 2026: CogVideoX-2B pan held-out test: steering sets the direction (23 of 24 pairs at ±6) but only at strengths that change the scene; the prompt's direction words barely work (kernels `vms-cogx-pan-confirm-a…d`, accounts 3 and 4)
+
+**Design.** `configs/cogx_pan_reg_confirm.yaml`: scenes 8–19 × 2 seeds, 216 videos.
+- Regression vector, blocks 15–19, steps 10–30%, add, α ±2/4/6.
+- Prompt edits "… to the left" and "… to the right".
+- Scenes 0–1 went to the dose test and 2–7 to the screen, so no test scene chose anything.
+
+The kernels ended ok on 23 Dec. They were fetched 29 Dec (the local poll had died). 216 rows, 0 duplicates, no non-finite values.
+
+**Unsteered.** 18 pan left, 5 right and 1 near zero. Median |cam_dx| is 1.94 and CLIP is 30.9.
+
+**Results.** Columns follow `paper/tables/cogx_pan_test.tex`, made by `paper/make_tables.py`.
+- "Pairs" counts pairs where cam_dx at +α is above cam_dx at −α.
+- "Turned" counts videos whose clear pan flipped direction.
+- Broken and CLIP are given as +α / −α.
+
+| | Pairs | Scenes | Median diff. | Turned | Broken | CLIP |
+|---|---|---|---|---|---|---|
+| ±2 | 21/24 (p = 2.8e-4) | 11/12 | 0.31 | 1/23 | 4% / 8% | 29.9 / 30.4 |
+| ±4 | 22/24 (p = 3.6e-5) | 11/12 | 1.77 | 11/23 | 38% / 33% | 27.2 / 29.6 |
+| ±6 | 23/24 (p = 3.0e-6) | 12/12 | 3.59 | 17/23 | 67% / 54% | 24.6 / 27.4 |
+| "left" / "right" edits | 16/24 (p = 0.15) | 9/12 | 0.25 | 10/23 | 25% / 25% | 29.0 / 29.7 |
+
+- All broken videos come from DINO < 0.5. None comes from warp error.
+- "Left" moved the camera left of the unsteered video in 5 of 24. "Right" moved it right in 16 of 24.
+- At matched pan (steer.analyze H3, cam_dx), steering minus edit gives:
+  - LPIPS +0.055 [−0.089, 0.186] against "right" (n = 8);
+  - LPIPS +0.067 [0.035, 0.094] against "left" (n = 4).
+
+  So steering is no closer to the unsteered video.
+
+**What this shows:**
+- On CogVideoX-2B the outcome-labelled pan vector carries over the direction and the timing (steps 10–30%) from Wan2.1.
+- It does not carry over the clean range. Wan2.1 needed α 0.5–1 with 95% of videos intact. Here ±2 barely moves the pan, and turning the camera takes ±4–6, which breaks a third to two-thirds of videos and lowers CLIP, mostly for pushes to the left.
+- Some of the DINO loss is expected, because a turned camera shows other parts of the scene. The CLIP drop is real damage.
+
+**Paper.**
+- Section 10 has a short "Camera pan" paragraph. The abstract, introduction, Section 10 opening, Limitations, Conclusion, compute counts and settings are updated.
+- Appendix F gains a pan paragraph and two tables (`cogx_pan_screen.tex`, `cogx_pan_test.tex`).
+- Ten small trims keep the main body within 8 pages, and the section title "Steering What the Model Does: Camera Pan" is shortened to "Steering Camera Pan".
+- The video count is now 18,684 (Wan2.1 16,142, CogVideoX 2,542).
+
 ## 23 Dec 2026: CogVideoX-2B pan step-window screen: steps 10–30% order the pan in 6 of 6 scenes, but only at α ±4 (kernels `vms-cogx-pan-screen-a/-b`, account 3)
 
 **Design.** `configs/cogx_pan_screening.yaml`, scenes 2–7, one seed, 162 videos:

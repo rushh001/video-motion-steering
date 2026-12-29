@@ -201,6 +201,103 @@ def cogx_tables() -> None:
           [[PLACE[r["place"]], target(r["target"]), r["n"], cell(r["warp_err"]), cell(r["LPIPS"]), cell(r["DINO"]),
             cell(r["CLIP"], 2)] for r in rows], breaks={6})
 
+    cogx_pan_tables()
+
+
+def pan_runs(name: str) -> pd.DataFrame:
+    """One CogVideoX pan sweep with each video's unsteered pan, warp error and CLIP alongside."""
+    folder = ROOT / "results" / "combined" / "vms_out" / "sweep" / name
+    df = pd.concat([pd.read_csv(f) for f in sorted(folder.glob("results*.csv"))], ignore_index=True)
+    df = df.drop_duplicates("key")
+    base = df[df.kind == "base"].set_index(["prompt_id", "seed"])
+    for c in ["cam_dx", "warp_err", "clip"]:
+        df["b_" + c] = [base.loc[(p, s), c] for p, s in zip(df.prompt_id, df.seed)]
+    df["broken"] = (df.dino_cos < 0.5) | (df.warp_err / df.b_warp_err > 4)
+    return df
+
+
+def pan_pairs_at(df: pd.DataFrame, a: float, window: str | None = None) -> pd.DataFrame:
+    """Steered videos at +a and -a for the same scene and seed, side by side (suffixes _p and _m)."""
+    st = df[df.kind == "steer"]
+    if window is not None:
+        st = st[st.window == window]
+    return st[st.alpha == a].merge(st[st.alpha == -a], on=["prompt_id", "seed"], suffixes=("_p", "_m"))
+
+
+def sign_p(k: int, n: int) -> float:
+    from math import comb
+    m = min(k, n - k)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(m + 1)) / 2 ** n)
+
+
+def turned(j: pd.DataFrame) -> int:
+    """Videos whose camera went the other way: a clear left pan made a clear right pan at -a, or the reverse at +a."""
+    return int(((j.b_cam_dx_m > 0.2) & (j.cam_dx_m < -0.2)).sum() + ((j.b_cam_dx_p < -0.2) & (j.cam_dx_p > 0.2)).sum())
+
+
+def cogx_pan_tables() -> None:
+    """CogVideoX-2B pan: the step-window screening (scenes 2-7, 1 seed) and the held-out test (scenes 8-19 x 2 seeds,
+    steps 10-30%), from their result CSVs. Pan is cam_dx, + = pans left."""
+    pct = lambda x: f"{100 * x:.0f}\\%"
+    num = lambda x: f"{x:.2f}".replace("-", "$-$")
+
+    # E5: screening, by step window
+    df = pan_runs("cogx_pan_screening")
+    assert len(df) == 162, len(df)
+    wins = [("0.0-0.1", "0--10\\%"), ("0.1-0.3", "10--30\\%"), ("0.3-0.6", "30--60\\%"), ("0.6-1.0", "60--100\\%")]
+    rows = []
+    for w, lab in wins:
+        order, shift, broken = [], [], 0
+        for a in [1.0, 2.0, 4.0]:
+            j = pan_pairs_at(df, a, w)
+            assert len(j) == 6, (w, a, len(j))
+            d = j.cam_dx_p - j.cam_dx_m
+            order.append(f"{int((d > 0).sum())}/6")
+            shift.append(num(d.median()))
+            if a == 4.0:
+                broken = int(j.broken_p.sum() + j.broken_m.sum())
+        rows.append([lab] + order + shift + [f"{broken}/12"])
+    write("cogx_pan_screen.tex", "lccccccc",
+          ["steps", "$\\pm1$", "$\\pm2$", "$\\pm4$", "$\\pm1$", "$\\pm2$", "$\\pm4$", "broken at $\\pm4$"], rows,
+          top=("& \\multicolumn{3}{c}{scenes in order} & \\multicolumn{3}{c}{median pan difference} & \\\\",
+               "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}"))
+
+    # E6: held-out test, steps 10-30%, and the two prompt edits
+    df = pan_runs("cogx_pan_reg_confirm")
+    assert len(df) == 216, len(df)
+    b = df[df.kind == "base"]
+    left, right = int((b.cam_dx > 0.2).sum()), int((b.cam_dx < -0.2).sum())
+    print(f"cogx pan test: unsteered pans left {left}, right {right}, of {len(b)}; median |pan| "
+          f"{b.cam_dx.abs().median():.2f}; CLIP {b["clip"].mean():.1f}")
+    rows = []
+    for a in [2.0, 4.0, 6.0]:
+        j = pan_pairs_at(df, a)
+        assert len(j) == 24, (a, len(j))
+        d = j.cam_dx_p - j.cam_dx_m
+        k = int((d > 0).sum())
+        rows.append([f"steering, $\\pm{a:g}$", f"{k}/24", f"{int((d.groupby(j.prompt_id).mean() > 0).sum())}/12",
+                     num(d.median()), f"{turned(j)}/{left + right}",
+                     f"{pct(j.broken_p.mean())} / {pct(j.broken_m.mean())}",
+                     f"{j.clip_p.mean():.1f} / {j.clip_m.mean():.1f}"])
+        print(f"cogx pan +-{a:g}: {k}/24 ordered, sign test p = {sign_p(k, 24):.1e}; turned {turned(j)}; DINO mean "
+              f"{pd.concat([j.dino_cos_p, j.dino_cos_m]).mean():.2f}")
+    j = df[df.kind == "prompt_pos"].merge(df[df.kind == "prompt_neg"], on=["prompt_id", "seed"], suffixes=("_p", "_m"))
+    assert len(j) == 24, len(j)
+    d = j.cam_dx_p - j.cam_dx_m
+    k = int((d > 0).sum())
+    rows.append(["``left'' / ``right'' edits", f"{k}/24", f"{int((d.groupby(j.prompt_id).mean() > 0).sum())}/12",
+                 num(d.median()), f"{turned(j)}/{left + right}", f"{pct(j.broken_p.mean())} / {pct(j.broken_m.mean())}",
+                 f"{j.clip_p.mean():.1f} / {j.clip_m.mean():.1f}"])
+    print(f"cogx pan edits: {k}/24 ordered, sign test p = {sign_p(k, 24):.2f}; 'left' moved left of the unsteered "
+          f"video in {int((j.cam_dx_p > j.b_cam_dx_p).sum())}/24, 'right' moved right in "
+          f"{int((j.cam_dx_m < j.b_cam_dx_m).sum())}/24")
+    write("cogx_pan_test.tex", "lcccccc", ["", "pairs", "scenes", "median diff.", "turned", "broken", "CLIP"], rows,
+          breaks={3})
+    summ = sections(ROOT / "results" / "combined" / "vms_out" / "figures" / "cogx_pan_reg_confirm" / "summary.md")
+    for r in section(summ, "Steering vs the prompt edit"):
+        print(f"cogx pan steering minus edit at the edit's pan: {r['edit']} n={r['n']} LPIPS {r['ΔLPIPS']} "
+              f"DINO {r['ΔDINO']} CLIP {r['ΔCLIP']}")
+
 
 if __name__ == "__main__":
     main()
