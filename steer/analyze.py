@@ -94,7 +94,7 @@ def _curves(df: pd.DataFrame):
     motion stops moving the steered way: past that point the video is breaking, not speeding up or slowing down.
     """
     base = df[df["kind"] == "base"].set_index(UNIT)
-    steered = df[df["kind"].isin(["steer", "text_emb"])]
+    steered = df[df["kind"].isin(["steer", "text_emb", "tokendial"])]
     for (pid, seed, fam, plc), g in steered.groupby(["prompt_id", "seed", "family", "place"]):
         if (pid, seed) not in base.index:
             continue
@@ -214,6 +214,13 @@ def iso_tables(df: pd.DataFrame) -> list[str]:
         paired = []
         for fam in pairs:
             j = iso[iso["family"] == fam].merge(ref, on=key, suffixes=("", "_add"))
+            for (plc, tgt), g in j.groupby(["place", "target"]):
+                cells = [_ci_cell(g[k] - g[f"{k}_add"], g["prompt_id"]) for k in ISO_METRICS]
+                paired.append(f"| {plc} | {tgt} | {fam} − add | {g['prompt_id'].nunique()} | " + " | ".join(cells) + " |")
+        # methods without a step window (text-embedding steering, TokenDial) against addition at each steered place
+        for fam in [f for f in ("text_emb", "tokendial") if f in pairs]:
+            j = iso[iso["family"] == fam].drop(columns="place").merge(ref, on=["prompt_id", "seed", "target"],
+                                                                      suffixes=("", "_add"))
             for (plc, tgt), g in j.groupby(["place", "target"]):
                 cells = [_ci_cell(g[k] - g[f"{k}_add"], g["prompt_id"]) for k in ISO_METRICS]
                 paired.append(f"| {plc} | {tgt} | {fam} − add | {g['prompt_id'].nunique()} | " + " | ".join(cells) + " |")

@@ -1,0 +1,14 @@
+# configs/tokendial_dose.yaml at 33 frames (the TokenDial motion slider was trained on 33-frame clips). 18 videos.
+base: long33.yaml
+name: tokendial_dose_f33
+
+tokendial:
+  checkpoint: third_party/tokendial/motion.safetensors
+
+sweep:
+  n_prompts: 2
+  prompt_offset: 0
+  seeds: [0]
+  methods: []
+  baselines: [tokendial]
+  tokendial_alphas: [-8.0, -4.0, -2.0, -1.0, 1.0, 2.0, 4.0, 8.0]

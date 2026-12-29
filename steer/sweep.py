@@ -5,6 +5,7 @@ For every test prompt and seed it first makes the unsteered reference video (neu
   prompt_pos  the minimally edited "very fast" prompt, no steering
   prompt_neg  the "very slowly" prompt, no steering
   text_emb    neutral prompt with alpha * (mean text-feature difference) added to its real tokens
+  tokendial   TokenDial's released motion slider (steer/tokendial.py) at rgb_cfg_scale = -alpha, so + = faster
 One CSV row per video. Re-running skips rows already written (in any results*.csv), so a stopped Kaggle session can
 resume. Use --shard i/n to split the remaining work across GPUs (e.g. T4 x2: --shard 0/2 --device cuda:0 and
 --shard 1/2 --device cuda:1): every process assigns the same (prompt, seed) groups the same way, largest first to the
@@ -55,6 +56,8 @@ def build_conditions(cfg: dict) -> list[dict]:
             conds.append({"kind": b})
         elif b == "text_emb":
             conds += [{"kind": "text_emb", "alpha": float(a)} for a in sw.get("text_alphas", [1.0])]
+        elif b == "tokendial":  # TokenDial's learned motion slider; alpha = -rgb_cfg_scale, so + = faster as for steering
+            conds += [{"kind": "tokendial", "alpha": float(a)} for a in sw["tokendial_alphas"]]
         else:
             raise ValueError(f"unknown baseline {b!r}")
     return conds
@@ -66,8 +69,8 @@ def cond_key(prompt_id: str, seed: int, c: dict | None) -> str:
     if c["kind"] == "steer":
         w = f"{c['window'][0]:.2f}-{c['window'][1]:.2f}"
         return f"{prompt_id}|s{seed}|{c['method']}|{c['vector_mode']}|{c['layers_name']}|w{w}|a{c['alpha']:+.2f}"
-    if c["kind"] == "text_emb":
-        return f"{prompt_id}|s{seed}|text_emb|a{c['alpha']:+.2f}"
+    if c["kind"] in ("text_emb", "tokendial"):
+        return f"{prompt_id}|s{seed}|{c['kind']}|a{c['alpha']:+.2f}"
     return f"{prompt_id}|s{seed}|{c['kind']}"
 
 
@@ -157,6 +160,12 @@ def main() -> None:
         vec_ids = set(torch.load(paths.vectors, map_location="cpu")["train_ids"]) if paths.vectors.exists() else None
         pairs = [p for p in load_pairs(cfg) if vec_ids is None or p["id"] in vec_ids]
         text_dir = cache.direction(pairs)
+    dial = None
+    if any(c["kind"] == "tokendial" for c in conds):
+        from .data import project_file
+        from .tokendial import TokenDial, load_token
+
+        dial = TokenDial(pipe.transformer, load_token(project_file(cfg["tokendial"]["checkpoint"])))
 
     new_file = not csv_path.exists()
     with open(csv_path, "a", newline="", encoding="utf-8") as f:
@@ -173,6 +182,11 @@ def main() -> None:
                 frames = generate(pipe, cfg, cache.get(prompt), neg, seed)
             elif c["kind"] == "text_emb":
                 frames = generate(pipe, cfg, cache.get(neutral, shift=c["alpha"] * text_dir), neg, seed)
+            elif c["kind"] == "tokendial":
+                cond = cache.get(neutral)
+                with dial.session(cond=cond, scale=-c["alpha"], guidance=cfg["generation"]["guidance_scale"]):
+                    frames = generate(pipe, cfg, cond, neg, seed)
+                    ctrl_info = {"edits": dial.extra_passes, "nonfinite": 0}
             else:
                 cond = cache.get(neutral)
                 vecs = vectors if c["vector_mode"] == "per_step" else shared

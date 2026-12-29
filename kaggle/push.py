@@ -38,7 +38,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "kaggle" / "build"
-CODE_PARTS = ["configs", "prompts", "steer", "tests", "requirements.txt", "requirements-laptop.txt", "README.md"]
+CODE_PARTS = ["configs", "prompts", "steer", "tests", "third_party", "requirements.txt", "requirements-laptop.txt",
+              "README.md"]
 # Account 1 uses the normal Kaggle login; account n >= 2 reads its token from ~/.kaggle/account<n>_token.
 ACCOUNT_TOKENS = {str(n): Path.home() / ".kaggle" / f"account{n}_token" for n in range(2, 10)}
 STATE_FILES = ["cache/text_embeds.pt", "vectors_*.pt", "ranges_*.pt", "activations/*/settings.json",
@@ -263,6 +264,15 @@ STAGES = {
     "cogx-pan-confirm": {"gpu": True, "sources": [], "commands": COGX_TEXT + [
         ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/cogx_pan_reg_confirm.yaml"],
         ["-m", "steer.analyze", "--config", "configs/cogx_pan_reg_confirm.yaml"],
+    ]},
+    # Learned-slider baseline (Dec 2026): TokenDial's released motion slider in our Wan2.1-1.3B pipeline. Dose test
+    # at 17 and 33 frames on screening prompts 0-1; needs only the text cache (--state vms-state-td).
+    "tokendial-dose": {"gpu": True, "sources": [], "commands": [
+        ["-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_tokendial.py"],
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/tokendial_dose.yaml"],
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/tokendial_dose_f33.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/tokendial_dose.yaml"],
+        ["-m", "steer.analyze", "--config", "configs/tokendial_dose_f33.yaml"],
     ]},
 }
 

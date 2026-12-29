@@ -1,0 +1,19 @@
+# Learned-slider baseline: TokenDial's released motion slider (third_party/tokendial, steer/tokendial.py) in our
+# pipeline. Dose test on screening prompts 0-1 (not the held-out 8-29), seed 0, to find the strengths that span the
+# prompt edits' speeds. alpha = -rgb_cfg_scale, so + = faster as for steering; TokenDial's own demos use
+# rgb_cfg_scale +-1.5 and +-3 (41 frames, 50 steps). 2 x (1 + 8) = 18 videos; each slider video costs three
+# transformer passes per step instead of two. configs/tokendial_dose_f33.yaml repeats it at 33 frames, the length
+# the slider was trained at.
+base: default.yaml
+name: tokendial_dose
+
+tokendial:
+  checkpoint: third_party/tokendial/motion.safetensors
+
+sweep:
+  n_prompts: 2
+  prompt_offset: 0
+  seeds: [0]
+  methods: []
+  baselines: [tokendial]
+  tokendial_alphas: [-8.0, -4.0, -2.0, -1.0, 1.0, 2.0, 4.0, 8.0]
