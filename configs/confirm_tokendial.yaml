@@ -1,0 +1,17 @@
+# Learned-slider baseline on the held-out speed set: TokenDial's released motion slider (steer/tokendial.py) on the
+# same prompts (8-29), seeds and reference videos as configs/confirm.yaml. The experiment name stays "confirm", so the
+# reference videos count as done (run with --state holding the confirm results) and the analysis puts the slider next
+# to steering and the prompt edits in one folder. Strengths from the dose test (configs/tokendial_dose.yaml): -8 cuts
+# motion to a quarter or less, but +8 at most doubles it at 17 frames, so +12 and +16 are added to reach the speeds of
+# the "fast" prompt edit (median 1.7x). 22 x 2 x 10 = 440 videos, plus the 44 reference videos regenerated (not
+# re-scored); each slider video takes about 175 s on a T4.
+base: confirm.yaml
+name: confirm
+
+tokendial:
+  checkpoint: third_party/tokendial/motion.safetensors
+
+sweep:
+  methods: []
+  baselines: [tokendial]
+  tokendial_alphas: [-8.0, -4.0, -2.0, -1.0, 1.0, 2.0, 4.0, 8.0, 12.0, 16.0]

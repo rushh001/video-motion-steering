@@ -1,0 +1,13 @@
+# configs/confirm_tokendial.yaml at 33 frames, the clip length the slider was trained at: the held-out prompts of
+# configs/long33.yaml (seed 0), same experiment name so its reference videos count as done. 22 x 10 = 220 videos plus
+# 22 references regenerated; about 440 s per slider video on a T4.
+base: long33.yaml
+name: long33
+
+tokendial:
+  checkpoint: third_party/tokendial/motion.safetensors
+
+sweep:
+  methods: []
+  baselines: [tokendial]
+  tokendial_alphas: [-8.0, -4.0, -2.0, -1.0, 1.0, 2.0, 4.0, 8.0, 12.0, 16.0]

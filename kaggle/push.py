@@ -274,6 +274,15 @@ STAGES = {
         ["-m", "steer.analyze", "--config", "configs/tokendial_dose.yaml"],
         ["-m", "steer.analyze", "--config", "configs/tokendial_dose_f33.yaml"],
     ]},
+    # Held-out comparison: the slider on the confirm prompts (17 frames, 2 seeds) and the long33 prompts (33 frames).
+    # Needs --state with the confirm and long33 results (vms-state-td) so the reference videos count as done; --split
+    # k/K over kernels. Analysis runs locally once every part is merged.
+    "tokendial-confirm": {"gpu": True, "sources": [], "commands": [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/confirm_tokendial.yaml"],
+    ]},
+    "tokendial-long33": {"gpu": True, "sources": [], "commands": [
+        ["ALL_GPUS", "-m", "steer.sweep", "--config", "configs/long33_tokendial.yaml"],
+    ]},
 }
 
 
