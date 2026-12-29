@@ -10,6 +10,35 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 29 Dec 2026: TokenDial dose test: the released motion slider runs in our pipeline; graded at 33 frames, one-sided on one prompt at 17 frames (kernel `vms-tokendial-dose`, account 2)
+
+**Design.** `configs/tokendial_dose.yaml` (17 frames) and `configs/tokendial_dose_f33.yaml` (33 frames).
+- TokenDial's `motion.safetensors` (third_party/tokendial) through `steer/tokendial.py`, α = −rgb_cfg_scale, so + = faster.
+- Screening prompts 0–1, seed 0, α ±1/2/4/8. 36 videos.
+- The 6 unit tests passed on the T4. The unsteered videos match the screening run exactly (motion 1.780 and 0.425), so the port leaves the plain pipeline untouched.
+
+**Motion** (% frame width per frame):
+
+| | −8 | −4 | −2 | −1 | 0 | +1 | +2 | +4 | +8 |
+|---|---|---|---|---|---|---|---|---|---|
+| 17 f, prompt 00 | 0.24 | 0.57 | 1.28 | 1.70 | 1.78 | 2.44 | 2.46 | 2.48 | 3.62 |
+| 17 f, prompt 01 | 0.12 | 0.32 | 0.41 | 0.42 | 0.43 | 0.43 | 0.41 | 0.34 | 0.31 |
+| 33 f, prompt 00 | 0.04 | 0.06 | 0.07 | 0.09 | 0.12 | 0.20 | 0.24 | 0.28 | 0.56 |
+| 33 f, prompt 01 | 0.09 | 0.23 | 0.32 | 0.35 | 0.53 | 0.55 | 0.82 | 1.12 | 2.14 |
+
+- Nothing broke: DINO ≥ 0.73 everywhere and warp error ≤ 1.8× the unsteered video.
+- LPIPS to the unsteered video is already 0.14–0.24 at ±1 and 0.24–0.49 at ±8 (17 f prompt 01: 0.01–0.24).
+- Slowing works in all four cases. Speeding up fails at 17 frames on prompt 01 (flat, then falling).
+- Against steering (add, blocks 15–19, steps 10–30%) on the same prompts in `screening`:
+  - prompt 00: slider +8 gives 3.62 (LPIPS 0.38, DINO 0.90), steering +0.5 gives 3.67 (0.42, 0.86); slider −8 gives 0.24 (0.49), steering −0.5 gives 0.32 (0.49);
+  - prompt 01: slider −8 gives 0.12 (0.24), steering −0.5 gives 0.11 (0.28); steering +1 reaches 3.31, the slider never passes 0.43.
+- Cost: 173 s a video at 17 frames (unsteered 126 s) and 436 s at 33 frames (327 s), from the extra transformer pass per step.
+
+**Decision.** Held-out strengths −8, −4, −2, −1, +1, +2, +4, +8, +12, +16.
+- The "fast" prompt edit speeds the held-out videos up by a median 1.7× at 17 frames and 3.8× at 33 frames, and +8 reached only 1–2× at 17 frames, hence +12 and +16.
+- `configs/confirm_tokendial.yaml` (440 videos) and `configs/long33_tokendial.yaml` (220) keep the experiment names confirm and long33, so their reference videos count as done.
+- Six kernels started 29 Dec: `vms-td-long33-a/b` (account 2), `vms-td-confirm-b/c` (account 3), `vms-td-long33-c` and `vms-td-confirm-a` (account 4).
+
 ## 29 Dec 2026: CogVideoX-2B pan held-out test: steering sets the direction (23 of 24 pairs at ±6) but only at strengths that change the scene; the prompt's direction words barely work (kernels `vms-cogx-pan-confirm-a…d`, accounts 3 and 4)
 
 **Design.** `configs/cogx_pan_reg_confirm.yaml`: scenes 8–19 × 2 seeds, 216 videos.
