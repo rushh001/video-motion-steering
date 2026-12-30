@@ -43,14 +43,15 @@
 Text prompts give only coarse control over motion in video diffusion models; on Wan2.1, for example, asking for a
 scene to move ``very slowly'' slows the video down about half the time, and ``pan left'' does not set the direction
 of a pan. We study whether motion can instead be controlled without any training, by adding steering vectors to
-the activations of a video diffusion transformer, and report four findings from about 18{,}700 generated
+the activations of a video diffusion transformer, and report four findings from about 19{,}400 generated
 videos with Wan2.1 (1.3B and 14B), repeating the speed and pan experiments on CogVideoX-2B. First, the timing of the
 intervention matters more than its depth, as on both models speed is set in the first 30\% of denoising steps, and
 on Wan2.1 the blocks in which the speed direction is easiest to read are different from those in which adding it is
 most effective. Second, at the same measured speed, steering preserves the scene considerably better than rewording
 the prompt (LPIPS lower by 0.11--0.33 on Wan2.1, and by 0.07--0.11 on CogVideoX-2B when steps 10--30\% are
 steered), and on Wan2.1 this holds at equal VBench quality and carries over to VBench prompts and to 81-frame clips
-steered with vectors recorded on 17-frame clips.
+steered with vectors recorded on 17-frame clips; it also keeps the scene somewhat closer than TokenDial's
+trained motion slider.
 Third, clamping the steered projection to its natural range, as is done for language models, does not improve
 quality at matched motion, although on both models it is an effective limiter, since an over-steered Wan2.1 breaks
 39\% of videos with the clamp where plain addition breaks 95\%. Finally, for camera pan we find that the vector built from contrasting
@@ -165,12 +166,12 @@ ours in another modality.
 
 \textbf{Motion control without steering.} Several other lines of work control motion without steering vectors.
 TokenDial optimises additive token offsets as sliders, including slower/faster motion sliders, with the generator
-frozen~\citep{tokendial2026}, and Concept Sliders train LoRA adapters~\citep{gandikota2024}. THAW and MotionCFG
+frozen~\citep{tokendial2026}, and we compare with its motion slider in Section~\ref{sec:prompt}. Concept
+Sliders train LoRA adapters~\citep{gandikota2024}. THAW and MotionCFG
 raise the amount of motion by changing guidance in the early steps~\citep{thaw2026,motioncfg2026}. Motion-transfer
 methods require a reference video~\citep{ditflow2025}, and training-free camera control requires a camera path or
 a guide video. Our vectors, by comparison, need neither training nor a reference, and are controlled by a sign and
 a strength.
-\todo{compare with TokenDial if its code is released}
 
 \section{Method}
 \label{sec:method}
@@ -184,9 +185,9 @@ Section~\ref{sec:cogx}.
 
 \textbf{Prompt-contrast vectors.} For a given attribute, we write pairs of prompts that differ only in that
 attribute. For speed we use 60 pairs such as ``a horse \emph{galloping at full speed}/\emph{walking slowly} across
-a meadow''. For each prompt we record the mean of the block output over all video tokens, at every step $s$ and
-block $l$ of the conditional pass. The steering vector $v_{s,l}$ is then the mean, over the training pairs, of the
-difference between the two sides. We hold out 20\% of the pairs and score each site by its \emph{pair accuracy}: how often a held-out fast
+a meadow''. For each prompt we record the block output averaged over video tokens, at every step $s$ and
+block $l$ of the conditional pass. The steering vector $v_{s,l}$ is the mean difference between the two sides
+over the training pairs. We hold out 20\% of the pairs and score each site by its \emph{pair accuracy}: how often a held-out fast
 prompt projects higher on $v_{s,l}$ than its slow twin.
 
 \textbf{Interventions.} At the chosen steps and blocks, every video token $h$ of the block output is edited. Writing
@@ -223,8 +224,8 @@ and fits, at each site, the least-squares slope of the activations on the part o
 \section{Evaluation Protocol}
 \label{sec:protocol}
 
-\textbf{Metrics.} \emph{Motion} is the mean optical-flow magnitude from RAFT~\citep{raft2020}, in \% of frame width per frame. \emph{Camera pan} is the median horizontal flow, which is positive when the camera pans
-left. \emph{Subject motion} is the flow that remains after removing it. \emph{Warping error} measures temporal
+\textbf{Metrics.} \emph{Motion} is the mean optical-flow magnitude from RAFT~\citep{raft2020}, in \% of frame width per frame. \emph{Camera pan} is the median horizontal flow (positive when the camera pans
+left). \emph{Subject motion} is the flow left after removing it. \emph{Warping error} measures temporal
 artifacts. \emph{Scene preservation} is measured by LPIPS~\citep{lpips2018} and DINOv2~\citep{dinov2} similarity to the
 unsteered video with the same prompt and seed. We also report the CLIP score to the prompt and six prompt-free
 VBench dimensions~\citep{vbench2024}.
@@ -311,23 +312,27 @@ is of the same size on prompts that we did not write. On the VBench prompts, LPI
 $-0.150$ against ``very fast'' and by $-0.186$ and $-0.177$ against ``very slowly'', for steps 10--30\% and all
 steps.
 
-\textbf{Costs.} This advantage comes at some cost: speeding up by steering produces slightly more temporal
+\textbf{Costs.} Speeding up by steering produces slightly more temporal
 artifacts than the ``very fast'' prompt (warping error $+0.003$ to $+0.006$ at 17 frames, and $+0.009$ to $+0.018$
 on VBench prompts). Slowing down does not. The CLIP score to the prompt is not distinguishable on
 template prompts and is lower by 0.3--0.7 on VBench prompts. On six VBench dimensions, steering and the prompt
 edit are indistinguishable at matched speed, except for motion smoothness, which is lower by 0.008 [0.005, 0.011]
-when speeding up (Appendix~\ref{app:vbench}). We therefore see the benefit of steering in keeping the scene, and
-we do not claim higher per-video quality.
+when speeding up (Appendix~\ref{app:vbench}). Steering thus keeps the scene better without raising per-video
+quality.
 
-\textbf{Native length.} Recording new vectors for 81-frame clips would cost about 60 GPU-hours on our hardware, so
-we instead applied the 17-frame vectors to 81-frame generation without any change. We find that they still work. On steps 10--30\%, $\alpha=0.5$ and $1$ sped up 9 and 10 of 10 held-out prompts
+\textbf{Native length.} We applied the 17-frame vectors to 81-frame generation unchanged, as new
+recordings would cost about 60 GPU-hours. On steps 10--30\%, $\alpha=0.5$ and $1$ sped up 9 and 10 of 10 held-out prompts
 (median $+0.38$ and $+1.81$), with DINO 0.87 and 0.81 and at most 10\% of videos broken. The ``very slowly''
 prompt, by comparison, slowed 5 of 10. For the 5 prompts
 whose ``very fast'' speed could be matched, LPIPS is lower by 0.181 [0.081, 0.330]. Steering all steps is too strong here.
 
-\textbf{Text-embedding steering.} As a further baseline, we add the mean fast-minus-slow text feature to the
-prompt tokens. This barely changes motion at the strengths we tried, and we do not consider it a competitive
-baseline (Appendix~\ref{app:text}).
+\textbf{Other baselines.} We ran TokenDial's trained motion slider for Wan2.1-1.3B~\citep{tokendial2026} on
+the same prompts, seeds and unsteered videos (Appendix~\ref{app:tokendial}). At 17 frames it sped up 42 to 44 of 44
+videos at each positive strength and broke at most 2\% below $+16$, but only 12 of 22 prompts reached the unsteered
+motion $+2$ with it, against 21 with steering on steps 10--30\%. At matched speed, steering on those steps keeps the
+scene closer, by 0.04--0.07 LPIPS at most targets at 17 frames and 0.06--0.12 at 33 frames, the slider's training
+length. Adding the mean fast-minus-slow text feature to the prompt tokens barely changes motion
+(Appendix~\ref{app:text}).
 
 \section{How Far: Range-Capped Steering}
 \label{sec:cap}
@@ -373,8 +378,8 @@ requested, in four settings.}
 tests, ``pans quickly to the left/right'' moved the camera in the requested direction in 35 of 80 videos. The
 vector built from these prompts looks clean by the usual score, with a held-out pair accuracy of 0.87. Yet it
 does not steer the direction. At matched norm, the pan at $+\alpha$ exceeds the pan at $-\alpha$ in only 17 of 40
-pairs (Figure~\ref{fig:pan}). The vector does change the video, however. At $-\alpha$, every one of 120 videos gains motion (median $+1.39$). This indicates that the difference between ``left'' and ``right'' in the
-activations mostly reflects how much the scene moves and says little about the direction.
+pairs (Figure~\ref{fig:pan}). The vector does change the video, however. At $-\alpha$, every one of 120 videos gains motion (median $+1.39$). The difference between ``left'' and ``right'' in the
+activations thus mostly reflects how much the scene moves.
 
 \textbf{Outcome-labelled vectors.} Although the model ignores the requested direction, it does pan when asked to,
 in a direction that depends on the seed. We can therefore label each run by the pan that it actually produced. The resulting vector steers the direction. With the regression variant, the pan is larger at $+\alpha$ in 39
@@ -447,8 +452,7 @@ against ``very slowly''. DINO similarity is higher by 0.08 in both cases. Steeri
 DINO similarity is still higher by 0.07--0.08. The choice of steps therefore matters more on this model than on
 Wan2.1. In every setting we tested, the video at $+\alpha$ was faster than at $-\alpha$ in all 44 scene pairs.
 
-\textbf{Capping.} The cap behaves as it does on Wan2.1. At matched motion it cannot be told apart from addition,
-with all differences in LPIPS within 0.014. When the strength is set too high, it breaks far fewer videos
+\textbf{Capping.} The cap behaves as it does on Wan2.1. At matched motion its LPIPS is within 0.014 of addition's. When the strength is set too high, it breaks far fewer videos
 (Figure~\ref{fig:cogx}c). On steps 10--30\% at $\alpha=1$, 27\% of capped videos break against 68\% with
 addition, and on all steps at $\alpha=0.5$, 52\% against 84\%.
 
@@ -456,9 +460,9 @@ addition, and on all steps at $\alpha=0.5$, 52\% against 84\%.
 ignores the requested direction, since ``to the left'' moved the camera left in only 5 of 24 held-out videos.
 Steering steps 10--30\% sets the direction: on 12 held-out scenes with 2 seeds, the pan at $+\alpha$ exceeds the
 pan at $-\alpha$ in 21, 22 and 23 of 24 pairs at $\alpha=2$, 4 and 6. The usable range is narrow, however. At
-$\alpha=2$ the pan moves by a median of only 0.31\% of the frame width per frame, and turning the camera round takes
+$\alpha=2$ the median pan shift is only 0.31\% of the frame width per frame, and turning the camera round takes
 $\alpha\ge4$, where a third or more of the videos break and CLIP falls from 30.9 to as low as 24.6
-(Appendix~\ref{app:cogx}). The vector thus carries over the direction and the timing from Wan2.1, but not the
+(Appendix~\ref{app:cogx}). The vector thus carries over the direction and timing from Wan2.1, but not the
 clean, graded control.
 
 \section{Limitations}
@@ -467,11 +471,9 @@ Our study has several limitations. First, only the speed and pan experiments wer
 CogVideoX-2B, and there only with 25-frame clips and template prompts. The VBench prompts and the long clips were
 tested on Wan2.1 alone. Second, we rely on automatic metrics only: ``faster'' is measured by optical flow and ``same scene'' by LPIPS and
 DINO. We ran no human study. Third, speed is entangled with the camera. Wan2.1 expresses ``fast''
-partly as camera panning with motion blur, under both steering and prompt edits (subject and camera motion split
-alike at matched total motion). A pure subject-speed control would therefore require an outcome-labelled vector
+partly as camera panning with motion blur, under both steering and prompt edits. A pure subject-speed control would therefore require an outcome-labelled vector
 with camera motion held fixed. Fourth, on Wan2.1 slowing down has little room, since most unsteered videos barely move to begin with. Fifth,
-the 81-frame results use vectors recorded at 17 frames, 10 prompts and one seed, and neither the cap nor the 14B
-was tested at that length. Finally, we do not compare with learned sliders such as TokenDial. The strength is
+the 81-frame results rest on 10 prompts and one seed. Finally, the only learned slider we compare with is TokenDial's, which we ran with our own sampler settings. The strength is
 also not calibrated across settings, as the same $\alpha$ pushes differently at other clip lengths, model sizes
 and model families.
 
@@ -569,6 +571,62 @@ text-embedding steering). Mean and 95\% bootstrap interval.}
 \label{tab:text}
 \centering\small
 \input{tables/text.tex}
+\end{table}
+
+\section{TokenDial Baseline}
+\label{app:tokendial}
+TokenDial~\citep{tokendial2026} learns one offset token per block of Wan2.1-T2V-1.3B with the generator frozen.
+Its authors released a motion slider, which we used as is, since training a new one needs 84--91\,GB of GPU memory.
+We ported it into our pipeline following their code (commit df70166). Each block's token is added to the output of
+self-attention before the gate, the tokens of the first latent frame are left unchanged, and the slider acts
+through an extra guidance term,
+\begin{equation*}
+v = v_\varnothing + g\,(v_c - v_\varnothing) + s\,(v_c^{\mathrm{slider}} - v_c),
+\end{equation*}
+where $g$ is the guidance scale and $v_c^{\mathrm{slider}}$ is the conditional prediction with the tokens added.
+Negative $s$ speeds up, so we report $\alpha=-s$, which gives the slider the sign convention of steering. The extra
+transformer pass makes a 17-frame video take about 173\,s on a T4 instead of 126\,s. Unit tests check the port
+against this formula, and with the slider off the pipeline reproduces the unsteered videos of our other runs
+exactly.
+
+We kept our own sampler (20 UniPC steps, flow shift 3, $480\times832$ and our negative prompt), so that all methods
+start from the same unsteered videos. The authors' demos use 50 steps, and the slider was trained at $384\times672$
+on 33-frame clips, so our setting may not show it at its best. For that reason we also ran the 33-frame held-out
+set. A dose test on two screening prompts showed that $\pm8$ changes speed without breaking videos, but that $+8$
+at most doubles the speed at 17 frames, so we added $+12$ and $+16$ to reach the speeds of the ``very fast'' edit.
+
+Table~\ref{tab:tdstrength} shows what each strength does on the held-out prompts. The slider speeds up almost every
+video and breaks at most 2\% of them below $+16$ at 17 frames, though more at 33 frames (23\% at $+12$). It slows
+videos down less reliably, in 39 to 41 of 44 at 17 frames, and its range is limited, with a median speed-up of 3.6
+times at the strongest setting. CLIP stays at 31.4, against 31.3 for the unsteered videos.
+Table~\ref{tab:tdmatched} compares the slider with steering at matched motion, and Table~\ref{tab:tdedit} compares
+both with the prompt edits at the edit's own speed. Against the edits, the slider does as well as steering on steps
+10--30\% at 17 frames but less well at 33 frames. In the direct comparison, steering on steps 10--30\% keeps the
+scene closer at four of six targets at 17 frames and at all six at 33 frames, while the slider gives lower warping
+error when speeding up at 33 frames. Steering on all steps is further ahead, by 0.06--0.34 LPIPS when speeding up.
+\begin{table}[H]
+\caption{TokenDial's motion slider on the held-out prompts, by strength ($\alpha=-s$, so $+$ is faster).
+``Intended'' counts the videos whose motion moved the intended way, ``ratio'' is the median motion relative to the
+unsteered video, ``broken'' is defined in Section~\ref{sec:protocol}, and LPIPS (median) is measured to the
+unsteered video.}
+\label{tab:tdstrength}
+\centering\small
+\input{tables/tokendial_strength.tex}
+\end{table}
+\begin{table}[H]
+\caption{TokenDial's slider minus steering (blocks 15--19, addition) at matched motion. Mean and 95\% bootstrap
+interval over prompts, in bold where the interval excludes 0. A positive $\Delta$LPIPS or negative $\Delta$DINO
+means that the slider changes the scene more.}
+\label{tab:tdmatched}
+\centering\small
+\input{tables/tokendial_matched.tex}
+\end{table}
+\begin{table}[H]
+\caption{Each method minus the prompt edit, at the motion the edit reached for the same prompt and seed, as in
+Figure~\ref{fig:matched}. $n$ is the number of prompts that could be matched.}
+\label{tab:tdedit}
+\centering\small
+\input{tables/tokendial_edit.tex}
 \end{table}
 
 \section{Wan2.1-14B}
@@ -727,7 +785,7 @@ CogVideoX screening uses prompts 0--7 with 1 seed and the confirmation prompts 8
 Its pan vector comes from its own 30 $\times$ 8 pan recordings. The pan dose test uses pan test scenes 0--1, the
 step-window screening scenes 2--7 with 1 seed, and the held-out pan test scenes 8--19 with 2 seeds.
 
-\textbf{Compute.} The experiments comprise about 18{,}700 scored videos, 16{,}100 of them from Wan2.1 and
+\textbf{Compute.} The experiments comprise about 19{,}400 scored videos, 16{,}800 of them from Wan2.1 and
 2{,}500 from CogVideoX-2B. On a Kaggle T4 a 17-frame 1.3B video takes about 2.0 minutes including
 scoring, 9.5 minutes at 49 frames and 21.5 minutes at 81 frames. On an A100 a 17-frame video takes 19--29 s on the
 1.3B and 66 s on the 14B. A 25-frame CogVideoX-2B video takes about 3.4 minutes on a T4, including scoring.

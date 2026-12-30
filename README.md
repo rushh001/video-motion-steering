@@ -2,7 +2,7 @@
 
 Find the hidden "speed knob" inside a small open video model, and learn to turn it up or down without breaking the video.
 
-**Status (29 Dec 2026):** the experiments are done and the paper draft is written ([paper/main.pdf](paper/main.pdf), ICML 2027 format). It rests on about 18,700 scored videos: 16,100 from Wan2.1 (1.3B and 14B) and 2,500 from CogVideoX-2B. What they show:
+**Status (30 Dec 2026):** the experiments are done and the paper draft is written ([paper/main.pdf](paper/main.pdf), ICML 2027 format). It rests on about 19,400 scored videos: 16,800 from Wan2.1 (1.3B and 14B) and 2,500 from CogVideoX-2B. What they show:
 
 - **Speed is decided early.**
   - On Wan2.1 it is set on denoising steps 0–5 of 20.
@@ -12,6 +12,9 @@ Find the hidden "speed knob" inside a small open video model, and learn to turn 
 - **Steering beats rewording the prompt.** At the same measured speed as "very fast" or "very slowly", the knob keeps the scene closer to the original video:
   - Wan2.1: LPIPS is 0.11–0.33 lower, at equal VBench quality. This holds on our prompts and on VBench prompts, at 17, 33 and 81 frames. The 81-frame clips use the 17-frame vector unchanged.
   - CogVideoX-2B: LPIPS is 0.07–0.11 lower when steps 10–30% are steered.
+- **Steering also beats a learned slider, by a smaller margin.** TokenDial's released motion slider for Wan2.1-1.3B (third_party/tokendial), run in the same pipeline on the same held-out prompts:
+  - It speeds up almost every video and rarely breaks one, but its range is narrower: 12 of 22 prompts reach +2 speed, against 21 with steering.
+  - At the same speed, steering on steps 10–30% keeps the scene closer: LPIPS 0.04–0.07 lower at most targets at 17 frames, and 0.06–0.12 lower at 33 frames, the slider's training length.
 - **The cap is a safety limiter, not a quality booster.** At the same speed it matches plain steering. When the knob is over-turned, it breaks far fewer videos: 39% instead of 95% on Wan2.1, and 27% instead of 68% on CogVideoX-2B.
 - **Camera pan needs a different kind of vector.**
   - Wan2.1 ignores "pan left/right" in the prompt. The prompt-contrast vector changes how much moves, not which way.
@@ -22,7 +25,7 @@ Find the hidden "speed knob" inside a small open video model, and learn to turn 
   - Forward camera motion and zoom were not usefully steerable at 17 frames.
 - **Wan2.1-14B:** speed again acts mostly on the early steps, with 2–3× less change per unit α. Pan needs about 3× more push.
 
-Still open: no human study, and no comparison with learned sliders such as TokenDial. Details are in the [results log](docs/05_RESULTS_LOG.md). Commands are in [How to run](docs/04_HOW_TO_RUN.md).
+Still open: no human study. Details are in the [results log](docs/05_RESULTS_LOG.md). Commands are in [How to run](docs/04_HOW_TO_RUN.md).
 
 ---
 

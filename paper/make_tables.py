@@ -95,6 +95,74 @@ def write(name: str, spec: str, header: list[str], rows: list[list[str]], breaks
     print(f"{name}: {len(rows)} rows")
 
 
+SWEEP = ROOT / "results" / "combined" / "vms_out" / "sweep"
+FIGS = ROOT / "results" / "combined" / "vms_out" / "figures"
+FRAMES = {"confirm": "17", "long33": "33"}
+TD_PLACE = {"b15-19 w0.1-0.3": "10--30\\%", "b15-19 w0.0-1.0": "all"}
+
+
+def tokendial_tables() -> None:
+    """TokenDial's released motion slider on the held-out speed prompts, run in our pipeline (sweeps confirm, 17
+    frames, 22 prompts x 2 seeds, and long33, 33 frames, 22 prompts x 1 seed): what each strength does (from the
+    results), and the slider against steering at matched motion and against the prompt edits (steer.analyze)."""
+    per = {}
+    for exp in FRAMES:
+        df = pd.concat([pd.read_csv(f) for f in sorted((SWEEP / exp).glob("results*.csv"))], ignore_index=True)
+        base = df[df.kind == "base"].drop_duplicates(["prompt_id", "seed"]).set_index(["prompt_id", "seed"])
+        td = df[df.kind == "tokendial"]
+        b = base.loc[list(zip(td.prompt_id, td.seed))]
+        td = td.assign(d=td.motion.to_numpy() - b.motion.to_numpy(), ratio=td.motion.to_numpy() / b.motion.to_numpy(),
+                       broken=(td.dino_cos.to_numpy() < 0.5) | (td.warp_err.to_numpy() > 4 * b.warp_err.to_numpy()))
+        per[exp] = dict(tuple(td.groupby("alpha")))
+        print(f"tokendial {exp}: {len(td)} videos, CLIP {td['clip'].mean():.1f} (unsteered {base['clip'].mean():.1f})")
+    alphas = sorted(per["confirm"])
+    assert alphas == sorted(per["long33"]) and len(alphas) == 10, alphas
+
+    def stats(g: pd.DataFrame, a: float) -> list[str]:
+        way = int((np.sign(a) * g["d"] > 0).sum())
+        return [f"{way}/{len(g)}", f"{g['ratio'].median():.2f}", f"{g['broken'].mean():.0%}".replace("%", "\\%"),
+                f"{g['lpips_mean'].median():.2f}"]
+
+    write("tokendial_strength.tex", "r" + "cccc" * 2,
+          ["strength"] + ["intended", "ratio", "broken", "LPIPS"] * 2,
+          [[f"${a:+g}$".replace("+", "{+}")] + stats(per["confirm"][a], a) + stats(per["long33"][a], a) for a in alphas],
+          breaks={alphas.index(1.0)},
+          top=("& \\multicolumn{4}{c}{17 frames, 44 videos} & \\multicolumn{4}{c}{33 frames, 22 videos} \\\\",
+               "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}"))
+
+    rows, edit_rows = [], []
+    for exp, frames in FRAMES.items():
+        summ = sections(FIGS / exp / "summary.md")
+        # the paired table shares the heading "Matched motion", so its rows carry family = comparison
+        pairs = [r for r in section(summ, "Matched motion") if r["family"] == "tokendial \u2212 add"]
+        assert len(pairs) == 12, (exp, len(pairs))
+        for plc in TD_PLACE:
+            for r in [r for r in pairs if r["place"] == plc]:
+                rows.append([frames, TD_PLACE[plc], target(r["target"]), r["n"], cell(r["LPIPS"]), cell(r["DINO"]),
+                             cell(r["warp_err"])])
+        reach = {}
+        for r in section(summ, "Matched motion"):
+            if r["family"] in ("tokendial", "add") and r["target"] == "+2" and r["place"] in ("tokendial", "b15-19 w0.1-0.3"):
+                reach[r["place"]] = r["n"]
+        print(f"tokendial {exp}: prompts reaching +2: {reach}")
+        h3 = section(summ, "Steering vs the prompt edit")
+        for edit in ("prompt_pos", "prompt_neg"):
+            for fam, plc, label in [("add", "b15-19 w0.1-0.3", "steering, 10--30\\%"),
+                                    ("add", "b15-19 w0.0-1.0", "steering, all"),
+                                    ("tokendial", "tokendial", "TokenDial")]:
+                r = [x for x in h3 if x["edit"] == edit and x["family"] == fam and x["place"] == plc]
+                assert len(r) == 1, (exp, edit, fam, plc, len(r))
+                r = r[0]
+                edit_rows.append([frames, EDIT[edit], label, r["n"], cell(r["\u0394LPIPS"]), cell(r["\u0394DINO"]),
+                                  cell(r["\u0394warp_err"])])
+    write("tokendial_matched.tex", "cclrccc",
+          ["frames", "steering steps", "target", "$n$", "$\\Delta$LPIPS", "$\\Delta$DINO", "$\\Delta$warp"],
+          rows, breaks={6, 12, 18})
+    write("tokendial_edit.tex", "cllrccc",
+          ["frames", "edit", "method", "$n$", "$\\Delta$LPIPS", "$\\Delta$DINO", "$\\Delta$warp"],
+          edit_rows, breaks={3, 6, 9})
+
+
 def main() -> None:
     summ = sections(FIG / "summary.md")
     vb = sections(FIG / "vbench_summary.md")
@@ -133,6 +201,7 @@ def main() -> None:
     print("text_emb prompts reaching each target (of 22):", reach)
 
     cogx_tables()
+    tokendial_tables()
 
 
 def cogx_tables() -> None:

@@ -10,6 +10,32 @@ Metric reminder:
 - **lpips_mean / dino_cos:** similarity to the unsteered video with the same seed. For LPIPS lower is closer; for DINO 1 is identical.
 - **clip:** match to the prompt.
 
+## 30 Dec 2026: TokenDial held-out comparison: steering on steps 10–30% keeps the scene closer than the learned slider at matched speed, and has the wider range; the slider is reliable and rarely breaks videos (kernels `vms-td-confirm-a/b/c`, `vms-td-long33-a/b/c`, accounts 2–4)
+
+**Design.** `configs/confirm_tokendial.yaml` (17 frames, prompts 8–29 × seeds 0–1) and `configs/long33_tokendial.yaml` (33 frames, prompts 8–29 × seed 0). Released slider, α = −rgb_cfg_scale ∈ {±1, ±2, ±4, ±8, +12, +16}. Same experiment names as confirm and long33, so the reference videos are shared with steering and the prompt edits.
+- All six kernels ended ok on 29 Dec; fetched 30 Dec (my poll had died). 440 + 220 rows, 0 duplicates, no non-finite values.
+- Merged into `results/combined/vms_out/sweep/confirm` and `long33`; the dose sweeps went to `sweep/tokendial_dose*`. `steer.analyze` rerun on both; the confirm summary only gains slider rows and the `text_emb − add` pairs.
+- Tables `paper/tables/tokendial_{strength,matched,edit}.tex`, made by `paper/make_tables.py`.
+
+**By strength.** At 17 frames the slider moves speed the intended way in 42–44 of 44 videos at every positive strength, and in 39–41 of 44 when slowing. Broken: 0% up to +4, 2% at +8 and +12, 14% at +16. Median speed ratio 0.45 (−8) to 3.64 (+16). At 33 frames: 22/22 at every positive strength, ratio 0.27 to 7.78, broken 9% / 23% / 59% at +8 / +12 / +16. CLIP stays at 31.4–31.5 (unsteered 31.3 and 30.9).
+
+**Range.** Prompts reaching the unsteered motion +2: 12 of 22 with the slider against 21 with steering on steps 10–30% (17 frames); 18 against 22 at 33 frames.
+
+**Slider minus steering at matched motion** (ΔLPIPS, 95% interval over prompts):
+
+| | +0.5 | +1 | +2 | +4 | −25% | −50% |
+|---|---|---|---|---|---|---|
+| 17 f, vs steps 10–30% | +0.035 | +0.066 | +0.037 | +0.008 (n.s., n = 5) | +0.044 | −0.002 (n.s.) |
+| 17 f, vs all steps | +0.098 | +0.125 | +0.103 | +0.057 | +0.051 | −0.016 (n.s.) |
+| 33 f, vs steps 10–30% | +0.118 | +0.096 | +0.083 | +0.062 | +0.082 | +0.065 |
+| 33 f, vs all steps | +0.304 | +0.332 | +0.342 | +0.304 | +0.102 | +0.010 (n.s.) |
+
+- At 33 frames the slider has lower warping error than steering on steps 10–30% when speeding up (−0.005 to −0.008). At 17 frames it is slightly higher (+0.002 to +0.006).
+
+**Against the prompt edits at the edit's own speed** (ΔLPIPS): at 17 frames the slider gives −0.109 against "very fast" (n = 15) and −0.140 against "very slowly" (n = 14), about the same as steering on steps 10–30% (−0.106, −0.131). At 33 frames it gives −0.073 and −0.100, against −0.148 and −0.212 for steering.
+
+**Conclusion.** The learned slider is a real baseline: it is reliable and stays intact over most of its range. Steering still keeps the scene closer at matched speed, by a smaller margin than over the prompt edits, and reaches higher speeds. Caveat: the slider ran with our sampler (20 UniPC steps, flow shift 3, 480×832) instead of its own (50 steps, trained at 384×672 on 33 frames). Paper: Section 6 paragraph "Other baselines", Appendix E "TokenDial Baseline", Related Work and Limitations updated, TODO removed; count now 19,380 videos (16,838 Wan2.1, 2,542 CogVideoX-2B).
+
 ## 29 Dec 2026: TokenDial dose test: the released motion slider runs in our pipeline; graded at 33 frames, one-sided on one prompt at 17 frames (kernel `vms-tokendial-dose`, account 2)
 
 **Design.** `configs/tokendial_dose.yaml` (17 frames) and `configs/tokendial_dose_f33.yaml` (33 frames).
