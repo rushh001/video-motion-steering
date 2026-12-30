@@ -50,8 +50,8 @@ on Wan2.1 the blocks in which the speed direction is easiest to read are differe
 most effective. Second, at the same measured speed, steering preserves the scene considerably better than rewording
 the prompt (LPIPS lower by 0.11--0.33 on Wan2.1, and by 0.07--0.11 on CogVideoX-2B when steps 10--30\% are
 steered), and on Wan2.1 this holds at equal VBench quality and carries over to VBench prompts and to 81-frame clips
-steered with vectors recorded on 17-frame clips; it also keeps the scene somewhat closer than TokenDial's
-trained motion slider.
+steered with vectors recorded on 17-frame clips; steering also keeps the scene somewhat closer than TokenDial's
+motion slider.
 Third, clamping the steered projection to its natural range, as is done for language models, does not improve
 quality at matched motion, although on both models it is an effective limiter, since an over-steered Wan2.1 breaks
 39\% of videos with the clamp where plain addition breaks 95\%. Finally, for camera pan we find that the vector built from contrasting
@@ -225,7 +225,7 @@ and fits, at each site, the least-squares slope of the activations on the part o
 \label{sec:protocol}
 
 \textbf{Metrics.} \emph{Motion} is the mean optical-flow magnitude from RAFT~\citep{raft2020}, in \% of frame width per frame. \emph{Camera pan} is the median horizontal flow (positive when the camera pans
-left). \emph{Subject motion} is the flow left after removing it. \emph{Warping error} measures temporal
+left). \emph{Subject motion} is the flow minus its median. \emph{Warping error} measures temporal
 artifacts. \emph{Scene preservation} is measured by LPIPS~\citep{lpips2018} and DINOv2~\citep{dinov2} similarity to the
 unsteered video with the same prompt and seed. We also report the CLIP score to the prompt and six prompt-free
 VBench dimensions~\citep{vbench2024}.
@@ -484,8 +484,8 @@ that they are applied at the right time and built from the right contrast. For s
 30\% of denoising, on both Wan2.1 and CogVideoX-2B. For attributes that the model does not follow in text, we found it necessary to contrast what
 the model actually did instead of what it was asked to do. On CogVideoX-2B such a vector also sets the pan,
 but with a much narrower clean range. With these two ingredients, steering offers a
-continuous control that leaves the rest of the scene largely in place, which prompt edits do not provide. Capping the push to the natural range did not make steering better in our experiments. It did, however, make
-over-steering much less harmful. We leave a subject-speed control and a human evaluation to future work.
+continuous control that leaves the rest of the scene largely in place, which prompt edits do not provide, and it keeps the scene somewhat closer than a trained slider does. Capping the push to the natural range did not
+make steering better, but it made over-steering much less harmful. We leave a subject-speed control and a human evaluation to future work.
 
 \section*{AI Disclosure Statement}
 
@@ -598,7 +598,8 @@ at most doubles the speed at 17 frames, so we added $+12$ and $+16$ to reach the
 Table~\ref{tab:tdstrength} shows what each strength does on the held-out prompts. The slider speeds up almost every
 video and breaks at most 2\% of them below $+16$ at 17 frames, though more at 33 frames (23\% at $+12$). It slows
 videos down less reliably, in 39 to 41 of 44 at 17 frames, and its range is limited, with a median speed-up of 3.6
-times at the strongest setting. CLIP stays at 31.4, against 31.3 for the unsteered videos.
+times at the strongest setting (7.8 at 33 frames). At 17 frames CLIP stays at 31.4, against 31.3 for the unsteered
+videos.
 Table~\ref{tab:tdmatched} compares the slider with steering at matched motion, and Table~\ref{tab:tdedit} compares
 both with the prompt edits at the edit's own speed. Against the edits, the slider does as well as steering on steps
 10--30\% at 17 frames but less well at 33 frames. In the direct comparison, steering on steps 10--30\% keeps the
@@ -769,7 +770,8 @@ across a grassy field'' paired with ``a dog walking slowly across a grassy field
 speed test prompts use other subjects, e.g.\ ``a fox running through a snowy forest''; prompts 0--7 are used for
 screening and 8--29 for the confirmation, and the prompt edits insert ``very fast'' or ``very slowly''. The pan
 recordings are 30 scenes $\times$ 8 seeds of ``\emph{scene}, the camera pans quickly'', and the pan test uses 20
-other scenes. The VBench speed set is 20 prompts drawn with a fixed seed from VBench's subject-consistency list, after
+other scenes. The VBench speed set is 20 prompts drawn with a fixed seed from VBench's subject-consistency list (its motion list, also used for dynamic degree and
+motion smoothness), after
 leaving out prompts that already state a speed or describe a still subject; the edits insert only ``very fast'' or
 ``very slowly''. The VBench pan set is VBench's own 10 pan scenes (temporal-style list) plus 10 scenes drawn with a
 fixed seed from its overall-consistency list; the neutral prompt has no camera words, and the edits are VBench's
